@@ -1,0 +1,15 @@
+# B: must hold copies of A: (whole records: compare the length of the
+# originals).
+set -e
+for f in one.txt two.txt big.dat; do
+  rm -f got.$f
+  cpmcp -f cpm5801 $1-b.img 0:$f got.$f
+  cmp -n $(wc -c < $f) got.$f $f
+done
+rm -f got.big2.dat
+cpmcp -f cpm5801 $1.img 0:big2.dat got.big2.dat
+cmp got.big2.dat big.dat
+rm -f got.both.txt
+cpmcp -f cpm5801 $1-b.img 0:both.txt got.both.txt
+printf 'First file.\r\nSecond file.\r\n\032' > both.txt
+cmp -n $(wc -c < both.txt) both.txt got.both.txt

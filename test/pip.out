@@ -1,0 +1,60 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>pip b:=*.txt
+COPYING -
+ONE.TXT
+TWO.TXT
+
+A>pip b:=a:big.dat
+
+A>pip big2.dat=big.dat
+
+A>pip b:both.txt=one.txt,two.txt
+
+A>pip con:=b:both.txt
+First file.
+Second file.
+
+A>pip lst:=one.txt
+
+A>pip b:typed.txt=con:
+hello
+world
+
+A>pip con:=b:typed.txt
+hello
+world
+
+A>pip x.y=nothere.txt
+NO FILE: A:NOTHERE.TXT
+
+A>pip junk
+INVALID FORMAT
+
+A>pip one.txt=one.txt
+
+A>type one.txt
+First file.
+
+A>pip
+
+*b:=two.txt
+
+*con:=two.txt[v]
+Second file.
+
+*
+A>dir b:
+B: ONE      TXT : BIG      DAT : BOTH     TXT : TYPED    TXT
+B: TWO      TXT
+A>stat b:*.*
+ Recs  Bytes  Ext Acc
+  160    20k    2 R/W B:BIG.DAT
+    1     1k    1 R/W B:BOTH.TXT
+    1     1k    1 R/W B:ONE.TXT
+    1     1k    1 R/W B:TWO.TXT
+    1     1k    1 R/W B:TYPED.TXT
+Bytes Remaining On B: 214k
+
+A>

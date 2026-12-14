@@ -1,0 +1,1 @@
+pip b:=*.txtpip b:=a:big.datpip big2.dat=big.datpip b:both.txt=one.txt,two.txtpip con:=b:both.txtpip lst:=one.txtpip b:typed.txt=con:helloworldpip con:=b:typed.txtpip x.y=nothere.txtpip junkpip one.txt=one.txttype one.txtpipb:=two.txtcon:=two.txt[v]dir b:stat b:*.*

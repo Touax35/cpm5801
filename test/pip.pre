@@ -1,0 +1,8 @@
+# Files for PIP on A:: two short texts and a 20 KB binary file.
+set -e
+printf 'First file.\r\n\032' > one.txt
+printf 'Second file.\r\n\032' > two.txt
+python3 -c "import sys; sys.stdout.buffer.write(bytes(i % 251 for i in range(20480)))" > big.dat
+cpmcp -f cpm5801 $1.img one.txt 0:one.txt
+cpmcp -f cpm5801 $1.img two.txt 0:two.txt
+cpmcp -f cpm5801 $1.img big.dat 0:big.dat
