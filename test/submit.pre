@@ -1,0 +1,6 @@
+# JOB.SUB for SUBMIT: parameters, $$ and a copy with PIP.
+set -e
+printf 'dir\r\nstat $1\r\n\r\npip b:=$1\r\ndir b:\r\ntype $2\r\n\032' > job.sub
+printf 'echo $$ and $3.\r\n\032' > echo.sub
+cpmcp -f cpm5801 $1.img job.sub 0:job.sub
+cpmcp -f cpm5801 $1.img echo.sub 0:echo.sub

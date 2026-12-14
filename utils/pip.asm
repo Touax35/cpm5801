@@ -45,7 +45,7 @@
         STA     XH
         .endm
 
-        .macro  stxm v                  ; (v) = X
+        .macro  stxm v                  ; (v) = X; changes A
         LDA     XL
         STA     (v)
         LDA     XH

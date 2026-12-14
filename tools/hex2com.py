@@ -3,7 +3,8 @@
 # Copyright (C) 2026 Lionel Tchernatinsky
 """hex2com.py IN.hex OUT.com: make a CP/M .COM file from an Intel HEX
 file of a program at 0100H. The file holds 0100H up to the last byte,
-padded to whole 128-byte records."""
+padded to whole 128-byte records. The gaps (.ds) and the padding are
+zeros."""
 
 import sys
 
@@ -25,7 +26,7 @@ def main():
         sys.exit(f"{src}: the program must start at 0100H")
     size = max(mem) + 1 - 0x100
     size = (size + 127) // 128 * 128
-    data = bytes(mem.get(0x100 + i, 0x1A) for i in range(size))
+    data = bytes(mem.get(0x100 + i, 0) for i in range(size))
     with open(dst, "wb") as f:
         f.write(data)
 

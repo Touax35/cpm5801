@@ -44,7 +44,7 @@
         STA     XH
         .endm
 
-        .macro  stxm v                  ; (v) = X, low byte first
+        .macro  stxm v                  ; (v) = X, low byte first; changes A
         LDA     XL
         STA     (v)
         LDA     XH

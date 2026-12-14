@@ -1,0 +1,46 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>submit job *.sub job.sub
+
+A>dir
+A: SUBMIT   COM : STAT     COM : PIP      COM : JOB      SUB
+A: ECHO     SUB : $$$      SUB
+A>stat *.SUB
+ Recs  Bytes  Ext Acc
+    3     1k    1 R/W A:$$$.SUB
+    1     1k    1 R/W A:ECHO.SUB
+    1     1k    1 R/W A:JOB.SUB
+Bytes Remaining On A: 226k
+
+A>pip b:=*.SUB
+COPYING -
+JOB.SUB
+ECHO.SUB
+$$$.SUB
+
+A>dir b:
+B: JOB      SUB : ECHO     SUB : $$$      SUB
+A>type JOB.SUB
+dir
+stat $1
+
+pip b:=$1
+dir b:
+type $2
+
+A>dir
+A: SUBMIT   COM : STAT     COM : PIP      COM : JOB      SUB
+A: ECHO     SUB
+A>submit echo a b
+
+A>echo $ and .
+ECHO?
+
+A>submit none
+
+No 'SUB' File Present
+A>dir
+A: SUBMIT   COM : STAT     COM : PIP      COM : JOB      SUB
+A: ECHO     SUB
+A>
