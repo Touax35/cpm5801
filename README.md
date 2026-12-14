@@ -7,6 +7,10 @@ Copyright (C) 2026 Lionel Tchernatinsky
 
 The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh5801), a submodule of this repository (the strict LH5801 on the flat bus). The assembler is [ASLH5801](https://github.com/Touax35/aslh5801), the LH5801 port of ASxxxx 6, a submodule in `tools/aslh5801`. The machine around the CPU and the OS are here.
 
+## Documentation
+
+The [documentation](docs/README.md) has an installation guide, a user guide, tutorials, references for the commands, the utilities, the programming interface, the ASM language and the machine, example programs, the internals and a maintenance guide.
+
 ## Status
 
 | Part | State |
@@ -45,7 +49,7 @@ Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The 
 | `CON_STAT` | F000H | bit 0: a key is ready. bit 1: can print |
 | `CON_DATA` | F001H | read: a key (waits). write: print |
 | `LST_DATA` | F002H | printer, appended to `printer.txt` |
-| `AUX_DATA` | F003H | reader / punch (`punch.txt`) |
+| `AUX_DATA` | F003H | reader (`reader.txt`) / punch (`punch.txt`) |
 | `DSK_DRIVE` | F010H | 0 = A: to 15 = P: |
 | `DSK_TRACK` | F011H-F012H | track, high byte first |
 | `DSK_SECTOR` | F013H-F014H | physical sector, from 1 |
