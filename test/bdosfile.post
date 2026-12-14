@@ -1,0 +1,13 @@
+# B: must hold KEEP.TXT as cpmtools sees it: 201 records, record n
+# filled with n then its complement (records 130-199 are a hole).
+set -e
+rm -f keep.txt
+cpmcp -f cpm5801 $1-b.img 0:keep.txt keep.txt
+python3 -c "
+import sys
+d = open('keep.txt', 'rb').read()
+recs = list(range(130)) + [200]
+ok = len(d) == 201 * 128 and all(
+    d[r*128] == r and all(b == r ^ 255 for b in d[r*128+1:r*128+128])
+    for r in recs)
+sys.exit(0 if ok else 1)"

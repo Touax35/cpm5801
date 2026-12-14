@@ -1,6 +1,6 @@
 # Machine tests
 
-`make test` assembles each `test/NAME.asm` to `build/test/NAME.hex` and runs it with `tools/runtest.sh`. A test passes when the emulator exits with code 0 and the console output equals `test/NAME.out` byte for byte.
+`make test` assembles each `test/NAME.asm` that has a `test/NAME.out` to `build/test/NAME.hex` and runs it with `tools/runtest.sh`. A test passes when the emulator exits with code 0 and the console output equals `test/NAME.out` byte for byte.
 
 | File | Meaning |
 |---|---|
@@ -9,9 +9,11 @@
 | `NAME.in` | Optional. The console input. LF is sent as CR. |
 | `NAME.bios` | Optional, empty. The BIOS (`build/os/bios.hex`) is loaded too. |
 | `NAME.boot` | Optional, empty. A boot test: `NAME.asm` stands in for the CCP. It is SYSGENed with the BIOS onto A:, and the machine starts from the boot ROM. |
+| `NAME.bdos` | Optional, empty. A BDOS test: the BIOS, the BDOS and `ccpstub.asm` are loaded, and the machine starts with the BIOS cold boot, which sets up page zero and goes through the stub to the program at 0100H. |
+| `NAME.pre`, `NAME.post` | Optional shell scripts, run in `build/test/` with NAME as `$1`, before and after the run. They use cpmtools (format `cpm5801` from `os/diskdefs`) to put files on B: (`NAME-b.img`) or check them. Without cpmtools the test is skipped. |
 | `NAME.lst-out` | Optional. The expected printer output (`printer.txt`). |
 
-Without `NAME.boot`, the program is loaded at 0100H and starts there. Drives A: and B: are new, formatted images in `build/test/`.
+Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are new, formatted images in `build/test/`.
 
 | Test | Checks |
 |---|---|
@@ -19,3 +21,6 @@ Without `NAME.boot`, the program is loaded at 0100H and starts there. Drives A: 
 | `disk` | The disk controller: a sector written, read back and compared |
 | `bios` | The BIOS entries through the jump table: CONOUT, CONST, SELDSK, SECTRAN, SETTRK, SETSEC, SETDMA, WRITE, READ (B:), an error on a bad sector, LIST |
 | `sysboot` | Boot ROM, SYSGEN, cold boot, page zero, warm boot through 0000H |
+| `bdoscon` | BDOS console functions 1, 2, 5, 7, 8, 9, 10, 11, 12, 14, 25 through 0005H |
+| `bdosfile` | BDOS file functions on B:: make, sequential write past the first extent, close, open, sequential read to end of file, file size, random read and write, search first and next, rename, delete, login vector, DPB. `bdosfile.post` reads the file back with cpmtools |
+| `bdostype` | A file put on B: by cpmtools (`bdostype.pre`), opened and typed by the BDOS |

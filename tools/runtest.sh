@@ -13,6 +13,21 @@ in=/dev/null
 [ -f test/$t.in ] && in=$(pwd)/test/$t.in
 rm -f $d/$t.img $d/$t-b.img $d/printer.txt $d/punch.txt
 
+# Optional hooks, run in the test directory with the test name as $1:
+# NAME.pre before the run (e.g. to put files on B: with cpmtools), and
+# NAME.post after it (e.g. to check B:). Both need cpmtools.
+src=$(pwd)/test
+if [ -f test/$t.pre ] || [ -f test/$t.post ]; then
+  if ! command -v cpmcp >/dev/null; then
+    echo "SKIP  $t (needs cpmtools)"
+    exit 0
+  fi
+  cp os/diskdefs $d/diskdefs
+fi
+if [ -f test/$t.pre ]; then
+  (cd $d && sh $src/$t.pre $t) || { echo "FAIL  $t (pre)"; exit 1; }
+fi
+
 if [ -f test/$t.boot ]; then
   # A boot test: NAME.hex stands in for the CCP. SYSGEN it with the
   # BIOS onto A:, then start from the boot ROM.
@@ -39,6 +54,10 @@ rc=$?
 if [ $rc -eq 0 ] && cmp -s $d/$t.got test/$t.out; then
   if [ -f test/$t.lst-out ] && ! cmp -s $d/printer.txt test/$t.lst-out; then
     echo "FAIL  $t (printer output)"
+    exit 1
+  fi
+  if [ -f test/$t.post ] && ! (cd $d && sh $src/$t.post $t); then
+    echo "FAIL  $t (post)"
     exit 1
   fi
   echo "PASS  $t"

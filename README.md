@@ -15,7 +15,8 @@ The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh580
 | Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
 | Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
 | BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives, cold and warm boot. Tested without BDOS |
-| BDOS, CCP | To do: translation of the Digital Research 8080 sources |
+| BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E000H-F1CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
+| CCP | To do: translation of the Digital Research 8080 source |
 
 ## Build and test
 
