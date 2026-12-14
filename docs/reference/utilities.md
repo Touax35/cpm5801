@@ -1,6 +1,6 @@
 # Utility reference
 
-The utilities are programs (`.COM` files) on the system disk. Each one is LH5801 code. DUMP is a translation of the DUMP of Digital Research. The other utilities are new programs. They have the commands and the messages of their CP/M 2.2 versions, with the differences that this page gives.
+The utilities are programs (`.COM` files) on the system disk. Each one is LH5801 code. DUMP is a translation of the DUMP of Digital Research. TBASIC is a translation of Palo Alto Tiny BASIC for the 8080. The other utilities are new programs. They have the commands and the messages of their CP/M 2.2 versions, with the differences that this page gives.
 
 | Program | Use |
 |---|---|
@@ -13,6 +13,7 @@ The utilities are programs (`.COM` files) on the system disk. Each one is LH5801
 | [PIP](#pip) | Copies files and devices |
 | [STAT](#stat) | Shows and sets the status of disks and files |
 | [SUBMIT](#submit) | Runs the commands of a file |
+| [TBASIC](#tbasic) | Runs programs in Tiny BASIC |
 
 ## ASM
 
@@ -240,3 +241,26 @@ SUBMIT writes the commands to `A:$$$.SUB` and does a warm boot. The CCP then rea
 | `Submit File Too Large` | The file has too many lines |
 | `Directory Full` | Drive A: has no free directory entry |
 | `Disk Write Error` | Drive A: is full |
+
+## TBASIC
+
+```
+TBASIC
+TBASIC NAME
+```
+
+TBASIC is Palo Alto Tiny BASIC, the interpreter of Li-Chen Wang. It shows `OK` and the prompt `>`. A line with a number goes into the program. A line without a number is a direct command. With a name, TBASIC first loads `NAME.BAS`. `BYE` goes back to CP/M.
+
+| Command | Action |
+|---|---|
+| `LIST`, `LIST n` | Shows the program |
+| `RUN` | Runs the program |
+| `NEW` | Deletes the program |
+| `SAVE name`, `LOAD name` | Write and read `name.BAS`, a text file |
+| `BYE` | Goes back to CP/M |
+
+TBASIC has 11 statements, for example `PRINT`, `INPUT`, `IF`, `GOTO` and `FOR`. The functions are `ABS`, `RND` and `SIZE`. The numbers are integers from -32767 to 32767. The variables are `A` to `Z` and the array `@`.
+
+The messages are `WHAT?` (TBASIC does not understand), `HOW?` (TBASIC cannot do it) and `SORRY` (no memory). Ctrl-C stops a program.
+
+The [Tiny BASIC reference](tbasic.md) gives the full language. [Tutorial 5](../tutorials/05-tiny-basic.md) teaches it.

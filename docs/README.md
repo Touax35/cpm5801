@@ -8,6 +8,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
 | Learn to use CP/M | [User guide](user-guide.md), then the [tutorials](tutorials/README.md) |
 | Find the details of a command | [Command reference](reference/commands.md) and [utility reference](reference/utilities.md) |
 | Write programs | [Programming guide](reference/programming.md), [ASM language](reference/asm-language.md) and the [example programs](examples/README.md) |
+| Write programs in BASIC | [Tutorial 5](tutorials/05-tiny-basic.md) and the [Tiny BASIC reference](reference/tbasic.md) |
 | Know the hardware and the emulator | [Machine reference](reference/machine.md) |
 | Understand the design | [Internals](internals.md) |
 | Change, test or extend the system | [Maintenance guide](maintenance.md) |
@@ -22,9 +23,11 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
   2. [Your first program](tutorials/02-first-program.md)
   3. [Find errors with DDT](tutorials/03-debugging.md)
   4. [Files, disks and batch jobs](tutorials/04-files-and-disks.md)
+  5. [Programs in Tiny BASIC](tutorials/05-tiny-basic.md)
 - Reference:
   - [Commands of the CCP](reference/commands.md)
   - [Utilities](reference/utilities.md)
+  - [Tiny BASIC](reference/tbasic.md)
   - [Programming guide](reference/programming.md)
   - [ASM language](reference/asm-language.md)
   - [Machine and emulator](reference/machine.md)

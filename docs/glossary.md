@@ -20,6 +20,7 @@ This page defines the terms of CP/M and of the LH5801 that the documentation use
 | FCB | File control block. A 36-byte block in memory that identifies a file for the BDOS. |
 | HEX file | A program in Intel HEX format: lines of hexadecimal text with addresses and checksums |
 | I/O byte | A byte at 0003H that selects the physical device of each logical device. The BIOS of CP/M-5801 ignores it. |
+| Interpreter | A program that runs the text of a program directly, without an assembly. TBASIC is an interpreter for Tiny BASIC. |
 | LH5801 | The 8-bit CPU of the Sharp PC-1500 pocket computer |
 | ME0, ME1 | The two 64 KB memory spaces of the LH5801. CP/M uses ME0. The I/O registers are in ME1. |
 | Page zero | The memory from 0000H to 00FFH. It contains the data of CP/M for a program. |

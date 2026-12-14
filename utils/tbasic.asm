@@ -1561,7 +1561,8 @@ ex5:    POP     A               ; clean up the garbage
 ; *** BYE *** SAVE *** LOAD ***  (CP/M commands, not in the 8080 code)
 ;
 ; SAVE name writes the program to name.BAS as LIST prints it. LOAD name
-; does NEW and reads name.BAS, each line as if it were typed. The name
+; does NEW and reads name.BAS, each line as if it were typed: CR, LF or
+; CR LF end a line, empty lines and lines without a number are skipped. The name
 ; may have a drive and a type: B:GAME.TXT.
 
 bye:    SJP     endchk          ; *** BYE ***
@@ -1655,10 +1656,14 @@ ldnext: ldxm    stktop          ; a clean stack
         STA     (ln_n)          ; characters in the line
 ln1:    SJP     fgetc
         CPI     A,#EOF          ; end of the file
-        BZS     ln4
-        CPI     A,#LF
-        BZS     ln1
-        STA     (Y)
+        BZR     ln1b
+        LDA     (ln_n)          ; a last line without its CR?
+        jz      rstart          ; no: done (loading is cleared)
+        LDI     A,#CR           ; yes: end it
+ln1b:   CPI     A,#LF           ; LF ends a line as CR does: the
+        BZR     ln1c            ; LF of CR LF gives an empty line,
+        LDI     A,#CR           ; and a file with LF only (from
+ln1c:   STA     (Y)             ; Linux) loads too
         CPI     A,#CR
         BZS     ln2
         LDA     (ln_n)          ; room for more?
@@ -1672,7 +1677,6 @@ ln2:    INC     Y               ; Y after the CR
         LDA     (ln_n)          ; an empty line?
         BZS     ldnext
         JMP     st3a
-ln4:    JMP     rstart          ; done (loading is cleared there)
 
 ; FGETC: A = the next character of the file, EOF at its end.
 fgetc:  PSH     Y

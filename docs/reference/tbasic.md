@@ -1,6 +1,8 @@
 # Tiny BASIC reference
 
-TBASIC is Palo Alto Tiny BASIC, the BASIC interpreter of Li-Chen Wang (1976), for CP/M-5801. It is a translation to LH5801 code of version 2.0 for the Intel 8080, as Roger Rauskolb published it in *Interface Age* (December 1976), with the CHGSGN fix of Udo Munk (2019). The source of the translation is `utils/tbasic.asm`. The 8080 source is `altairsim/roms/tinybasic-2.0.asm` in [z80pack](https://github.com/udo-munk/z80pack).
+[Tutorial 5](../tutorials/05-tiny-basic.md) teaches TBASIC step by step. This page gives the full language.
+
+TBASIC is Palo Alto Tiny BASIC, the BASIC interpreter of Li-Chen Wang (1976), for CP/M-5801. It is a translation to LH5801 code of version 2.0 for the Intel 8080. Roger Rauskolb published that version in *Interface Age* (December 1976). The translation includes the CHGSGN fix of Udo Munk (2019). The source of the translation is `utils/tbasic.asm`. [Internals](../internals.md#tbasic) explains the translation. The 8080 source is `altairsim/roms/tinybasic-2.0.asm` in [z80pack](https://github.com/udo-munk/z80pack).
 
 ## Start and stop
 
@@ -54,7 +56,7 @@ These commands are only for direct use. They cannot be in a program.
 
 The name of `SAVE` and `LOAD` can have a drive and a type, for example `SAVE B:GAME` or `LOAD B:GAME.TXT`. Without a type, the type is `BAS`.
 
-`SAVE` writes the program as `LIST` shows it, as a text file. `LOAD` reads each line of a text file as if you typed it. It ignores empty lines and lines without a number. So you can write a program with ED and then load it.
+`SAVE` writes the program as `LIST` shows it, as a text file. `LOAD` reads each line of a text file. It enters each line as a line that you type. It ignores empty lines and lines without a number. A line can end with CR LF, as in CP/M, or with LF only, as in Linux and macOS. So you can write a program with ED, or on your computer, and then load it.
 
 ## Statements
 
@@ -143,6 +145,7 @@ For an error in a program, TBASIC also shows the line, with a `?` where it stopp
 - Commands, functions and variables can be in lowercase.
 - Backspace deletes a character as DEL does, and Ctrl-U deletes the line as `}` does. A deleted character is removed from the screen. The 8080 version shows a `\`.
 - `BYE`, `SAVE` and `LOAD` are new. `TBASIC NAME` loads a program.
+- The line editor waits for keys with the BIOS. The 8080 version reads the serial port directly.
 - `SIZE` is 32767 at most, because the free memory can be larger.
 
 ## Example
