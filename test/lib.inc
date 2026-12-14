@@ -6,7 +6,7 @@
 ; PUTC: print A on the console. Keeps every register.
 putc:   PSH A
 putc1:  LDA #(CON_STAT)
-        ANI A,CON_TX_READY
+        ANI A,#CON_TX_READY
         BZS putc1
         POP A
         STA #(CON_DATA)
@@ -14,7 +14,7 @@ putc1:  LDA #(CON_STAT)
 
 ; PSTR: print the string at X, ended by '$'. X ends after the '$'.
 pstr:   LIN X
-        CPI A,'$'
+        CPI A,#'$
         BZS pstr1
         SJP putc
         BCH pstr

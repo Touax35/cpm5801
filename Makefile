@@ -24,11 +24,16 @@ GMP_LIBS := $(shell pkg-config --libs gmp 2>/dev/null || echo "-L$$(brew --prefi
 
 CC ?= cc
 CFLAGS ?= -O2
-PYTHON ?= python3
 
 B := build
 EMU := $(B)/cpm5801
-ASM := $(PYTHON) tools/lhasm.py
+
+# The assembler and linker: ASxxxx 6 with the LH5801 port (submodule
+# tools/aslh5801), built in place by its own makefile.
+ASX := tools/aslh5801
+ASX_EXE := $(ASX)/asxmak/linux/exe
+AS := $(ASX_EXE)/aslh5801
+LINK := $(ASX_EXE)/aslink
 
 INCLUDES := $(GMP_CFLAGS) -I$(SAIL_DIR)/lib -I$(M)/src/c -I$(M)/src/ucsim -Ihost -I$(B)/model
 MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cpu_mem.c
@@ -43,7 +48,7 @@ help:
 	@echo "make            build $(EMU)"
 	@echo "make test       run the machine tests (test/*.asm)"
 	@echo "make clean      remove $(B)/"
-	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS, PYTHON"
+	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS"
 
 define check_sail
 	@test -x "$(SAIL)" || { echo "Error: Sail compiler not found. Run: opam install sail, or pass SAIL= and SAIL_DIR="; exit 1; }
@@ -63,17 +68,30 @@ $(EMU): $(B)/model/cpu_sail.c $(HOST_C) $(HOST_H) $(MODEL_C)
 	@$(CC) $(CFLAGS) -w $(INCLUDES) $(B)/model/cpu_sail.c $(MODEL_C) $(HOST_C) \
 		$(SAIL_LIB_SRC) $(GMP_LIBS) -o $@
 
+$(AS) $(LINK):
+	@test -d "$(ASX)/aslh5801" || { echo "Error: the aslh5801 submodule is empty. Run: git submodule update --init"; exit 1; }
+	@echo "MAKE  aslh5801 aslink"
+	@$(MAKE) --no-print-directory -C $(ASX)/asxmak/linux/build aslh5801 aslink > /dev/null
+
+# NAME.asm -> NAME.hex (Intel HEX), with the listing NAME.lst and the
+# linked listing NAME.rst. The sources are assembled in $(B), next to a
+# copy of the include files (os/*.inc, test/*.inc).
+$(B)/%.hex: test/%.asm test/lib.inc os/io.inc $(AS) $(LINK)
+	@mkdir -p $(B)
+	@cp test/$*.asm test/*.inc os/*.inc $(B)/
+	@cd $(B) && $(abspath $(AS)) -gloaxf $*.asm \
+		&& $(abspath $(LINK)) -n -i -u $* $*.rel
+
 # Each test/NAME.asm is assembled at 0100H and run with the PC there.
 # test/NAME.in (optional) is fed to the console, and the console output
 # must equal test/NAME.out. The program ends by a write to EMU_EXIT.
 TESTS := $(basename $(notdir $(wildcard test/*.asm)))
 
-test: $(EMU)
+test: $(EMU) $(foreach t,$(TESTS),$(B)/$(t).hex)
 	@fail=0; for t in $(TESTS); do \
-	  $(ASM) test/$$t.asm -o $(B)/$$t.bin -l $(B)/$$t.lst || { fail=1; continue; }; \
 	  rm -f $(B)/$$t.img; \
 	  in=/dev/null; [ -f test/$$t.in ] && in=test/$$t.in; \
-	  $(EMU) --drive A=$(B)/$$t.img --load 0x0100,$(B)/$$t.bin --pc 0x0100 \
+	  $(EMU) --drive A=$(B)/$$t.img --hex $(B)/$$t.hex --pc 0x0100 \
 	    --max-steps 10000000 < $$in > $(B)/$$t.got; rc=$$?; \
 	  if [ $$rc -eq 0 ] && cmp -s $(B)/$$t.got test/$$t.out; then echo "PASS  $$t"; \
 	  else echo "FAIL  $$t (exit $$rc)"; diff test/$$t.out $(B)/$$t.got | head -20; fail=1; fi; \

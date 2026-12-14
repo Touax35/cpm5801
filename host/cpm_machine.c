@@ -312,6 +312,46 @@ static int load_file(uint8_t *dst, size_t room, const char *path)
   return 0;
 }
 
+/* Intel HEX, as aslink -i writes it: data records (00) and the end
+   record (01). Data goes to ME0. */
+static int load_hex(const char *path)
+{
+  FILE *f = fopen(path, "r");
+  char line[600];
+  int lineno = 0;
+
+  if (!f) {
+    fprintf(stderr, "cpm5801: %s: %s\n", path, strerror(errno));
+    return -1;
+  }
+  while (fgets(line, sizeof line, f)) {
+    unsigned n, addr, type, b, sum, i;
+    lineno++;
+    if (line[0] != ':')
+      continue;
+    if (sscanf(line + 1, "%2x%4x%2x", &n, &addr, &type) != 3)
+      goto bad;
+    sum = n + (addr >> 8) + (addr & 0xFF) + type;
+    for (i = 0; i <= n; i++) {
+      if (sscanf(line + 9 + 2 * i, "%2x", &b) != 1)
+        goto bad;
+      sum += b;
+      if (i < n && type == 0)
+        me0[(uint16_t)(addr + i)] = (uint8_t)b;
+    }
+    if (sum & 0xFF)
+      goto bad;
+    if (type == 1)
+      break;
+  }
+  fclose(f);
+  return 0;
+bad:
+  fprintf(stderr, "cpm5801: %s:%d: bad Intel HEX record\n", path, lineno);
+  fclose(f);
+  return -1;
+}
+
 static void usage(void)
 {
   fprintf(stderr,
@@ -320,7 +360,8 @@ static void usage(void)
     "  --drive X=IMAGE     attach a disk image to drive X (A to P);\n"
     "                      a missing file is created, formatted\n"
     "  --ro X=IMAGE        the same, read-only\n"
-    "  --load ADDR,FILE    write FILE into ME0 at ADDR before the start\n"
+    "  --load ADDR,FILE    write the binary FILE into ME0 at ADDR\n"
+    "  --hex FILE          write the Intel HEX FILE into ME0 (aslink -i)\n"
     "  --pc ADDR           start at ADDR instead of the reset vector\n"
     "  --max-steps N       stop after N instructions (tests)\n"
     "  --trace             print PC and registers before each instruction\n");
@@ -356,6 +397,10 @@ int main(int argc, char **argv)
         return 2;
       }
       if (load_file(me0 + addr, 0x10000 - addr, comma + 1) != 0)
+        return 1;
+      i++;
+    } else if (!strcmp(o, "--hex") && v) {
+      if (load_hex(v) != 0)
         return 1;
       i++;
     } else if (!strcmp(o, "--pc") && v) {

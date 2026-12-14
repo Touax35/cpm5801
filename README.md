@@ -5,14 +5,14 @@ CP/M 2.2 for the Sharp LH5801, the CPU of the Sharp PC-1500, on an emulated mach
 SPDX-License-Identifier: GPL-3.0-or-later
 Copyright (C) 2026 Lionel Tchernatinsky
 
-The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh5801), a submodule of this repository (the strict LH5801 on the flat bus). The machine around it, the assembler and the OS are here.
+The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh5801), a submodule of this repository (the strict LH5801 on the flat bus). The assembler is [ASLH5801](https://github.com/Touax35/aslh5801), the LH5801 port of ASxxxx 6, a submodule in `tools/aslh5801`. The machine around the CPU and the OS are here.
 
 ## Status
 
 | Part | State |
 |---|---|
 | Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 disk images, boot ROM overlay |
-| Assembler (`tools/lhasm.py`) | Works: two passes, driven by the decoder's own table `ISA/lh5801.csv` |
+| Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
 | BIOS | To do |
 | BDOS, CCP | To do: translation of the Digital Research 8080 sources |
 
@@ -24,7 +24,7 @@ make                 # build/cpm5801
 make test            # assemble and run test/*.asm
 ```
 
-Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler) and Python 3. The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
+Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
 
 ## The machine
 
@@ -53,13 +53,14 @@ Disks are IBM 3740 images (77 tracks, 26 sectors of 128 bytes), the reference fo
 
 ```
 build/cpm5801 [--rom FILE] [--drive X=IMAGE] [--ro X=IMAGE]
-              [--load ADDR,FILE] [--pc ADDR] [--max-steps N] [--trace]
+              [--load ADDR,FILE] [--hex FILE] [--pc ADDR]
+              [--max-steps N] [--trace]
 ```
 
 ## The assembler
 
-```bash
-python3 tools/lhasm.py prog.asm -o prog.bin -l prog.lst -s prog.sym
-```
+The sources use the ASxxxx syntax of ASLH5801 (see `tools/aslh5801/aslh5801/README.md`): `LDI A,#0x41`, `STA #(CON_DATA)` (ME1), `LDI XH,#>msg`, `BCH label`, `LOP .+2-label`. The tests are linked to Intel HEX with `aslink -i`, which the emulator loads with `--hex`.
 
-The operands use the manual's spelling: `LDA (X)`, `STA #(X)` (ME1), `LDI A,12H`, `ANI #(0F000H),02H`, `SJP label`, `BCH label` (lhasm picks `+i` or `-i`), `LOP label`, `VEJ (C0)`. Directives: `ORG`, `EQU`, `DB`, `DW` (high byte first), `DS`, `INCLUDE`, `END`. See the docstring of `tools/lhasm.py`.
+```bash
+make build/hello.hex     # test/hello.asm -> build/hello.hex, .lst, .rst
+```
