@@ -1,0 +1,29 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>crack 42
+
+CRACK THE SAFE
+
+The safe opens with 4 different digits. You have 10 tries.
+After each try, the lock clicks:
+  +  for a right digit in the right place,
+  -  for a right digit in the wrong place.
+Q gives up, ^C leaves.
+
+Try  1 ? 1234    (nothing)
+Try  2 ? 5678    +--
+Try  3 ? 5896    ++--
+Try  4 ? 597 86    ++++
+*CLICK* The door swings open, in 4 tries.
+
+Another safe (Y/N)? Y
+
+Try  1 ? 12  Q
+You walk away. The combination was 7890.
+
+Another safe (Y/N)? N
+
+Safes cracked: 1 of 2.
+
+A>
