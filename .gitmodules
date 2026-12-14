@@ -1,0 +1,3 @@
+[submodule "sail-lh5801"]
+	path = sail-lh5801
+	url = https://github.com/Touax35/sail-lh5801.git

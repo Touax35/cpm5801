@@ -1,0 +1,5 @@
+build/
+printer.txt
+punch.txt
+__pycache__/
+*.pyc
