@@ -31,4 +31,5 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `stat` | STAT: space left, file sizes (two extents, sorted), DSK:, USR:, DEV:, VAL:, I/O byte assignment, $R/O $R/W $SYS $DIR, d:=R/O |
 | `pip` | PIP: wild-card copy to B:, file copy, copy onto itself, join, CON: LST: as source and destination, errors, the `*` mode. `pip.post` compares the copies with cpmtools |
 | `submit` | SUBMIT: parameters, `$$`, empty lines, the CCP running `$$$.SUB`, a missing file |
+| `crack` | The CRACK game with a seed from the command tail: tries scored with + and -, keys refused (bell), BS, a safe cracked, Y/N, Q to give up, the tally |
 | `hdisk` | The hard disk C:: STAT DSK:, a 300 KB file from cpmtools (10 directory entries, 16-bit block numbers), PIP copies to and on C:, ERA, space left. `hdisk.post` checks the copies with cpmtools |
