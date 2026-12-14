@@ -19,6 +19,12 @@ if [ -f test/$t.boot ]; then
   $emu --drive A=$d/$t.img --hex $d/$t.hex --hex $b/os/bios.hex \
     --sysgen A || { echo "FAIL  $t (sysgen)"; exit 1; }
   set -- --rom $b/os/boot.hex
+elif [ -f test/$t.bdos ]; then
+  # A BDOS test: load the BIOS, the BDOS and the CCP stub, and start
+  # with the BIOS cold boot. It sets up page zero and goes through the
+  # stub to the test program at 0100H.
+  set -- --hex $d/$t.hex --hex $b/os/bios.hex --hex $b/os/bdos.hex \
+    --hex $d/ccpstub.hex --pc 0xF200
 else
   set -- --hex $d/$t.hex --pc 0x0100
   [ -f test/$t.bios ] && set -- --hex $b/os/bios.hex "$@"

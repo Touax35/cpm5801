@@ -91,14 +91,16 @@ $(B)/test/%.hex: test/%.asm $(INCS) $(AS) $(LINK)
 	@cd $(B)/test && $(abspath $(AS)) -gloaxf $*.asm \
 		&& $(abspath $(LINK)) -n -i -u $* $*.rel
 
-OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex
+OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex
 
 os: $(OS_HEX)
 
 # The tests: see test/README.md and tools/runtest.sh.
-TESTS := $(basename $(notdir $(wildcard test/*.asm)))
+# A test is a test/NAME.asm with an expected test/NAME.out; the other
+# .asm files are helpers, such as the CCP stub.
+TESTS := $(basename $(notdir $(wildcard test/*.out)))
 
-test: $(EMU) $(OS_HEX) $(foreach t,$(TESTS),$(B)/test/$(t).hex)
+test: $(EMU) $(OS_HEX) $(B)/test/ccpstub.hex $(foreach t,$(TESTS),$(B)/test/$(t).hex)
 	@fail=0; for t in $(TESTS); do \
 	  sh tools/runtest.sh $(EMU) $(B) $$t || fail=1; \
 	done; exit $$fail
