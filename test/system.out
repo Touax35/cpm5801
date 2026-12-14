@@ -1,0 +1,72 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>dir
+A: SYSTEM   COM : HELLO    TXT
+A>system
+tail=[]
+fcb1=0:        .    fcb2=0:        .   
+
+A>system hello.txt b:x.y
+tail=[ HELLO.TXT B:X.Y]
+fcb1=0:HELLO   .TXT fcb2=2:X       .Y  
+
+A>system *.com ab*.?
+tail=[ *.COM AB*.?]
+fcb1=0:????????.COM fcb2=0:AB??????.?  
+
+A>type hello.txt
+Written by cpmtools,
+typed by the CCP.
+
+A>save 2 mem.bin
+A>dir
+A: SYSTEM   COM : HELLO    TXT : MEM      BIN
+A>ren new.bin=mem.bin
+A>dir *.bin
+A: NEW      BIN
+A>ren hello.txt=new.bin
+FILE EXISTS
+A>ren
+?
+
+A>user 3
+A>dir
+NO FILE
+A>save 1 u3.dat
+A>dir
+A: U3       DAT
+A>user 0
+A>era new.bin
+A>era new.bin
+NO FILE
+A>dir
+A: SYSTEM   COM : HELLO    TXT
+A>b:
+B>dir
+NO FILE
+B>a:system
+tail=[]
+fcb1=0:        .    fcb2=0:        .   
+
+B>x:
+Bdos Err On X: Select
+A>
+A>system boot
+tail=[ BOOT]
+fcb1=0:BOOT    .    fcb2=0:        .   
+
+A>foo
+FOO?
+
+A>type foo.txt
+FOO.TXT?
+
+A>system.com
+SYSTEM.COM?
+
+A>era *.*
+ALL (Y/N)?y
+A>dir
+NO FILE
+A>

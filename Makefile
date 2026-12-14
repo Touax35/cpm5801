@@ -40,14 +40,16 @@ MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cp
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all os test clean help
+.PHONY: all os test sysgen run clean help
 
 all: $(EMU)
 
 help:
 	@echo "make            build $(EMU)"
-	@echo "make os         assemble the boot ROM and the BIOS ($(B)/os)"
+	@echo "make os         assemble the boot ROM, CCP, BDOS and BIOS ($(B)/os)"
 	@echo "make test       run the machine tests (test/*.asm)"
+	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img"
+	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
 	@echo "make clean      remove $(B)/"
 	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS"
 
@@ -91,7 +93,7 @@ $(B)/test/%.hex: test/%.asm $(INCS) $(AS) $(LINK)
 	@cd $(B)/test && $(abspath $(AS)) -gloaxf $*.asm \
 		&& $(abspath $(LINK)) -n -i -u $* $*.rel
 
-OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex
+OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 
 os: $(OS_HEX)
 
@@ -104,6 +106,21 @@ test: $(EMU) $(OS_HEX) $(B)/test/ccpstub.hex $(foreach t,$(TESTS),$(B)/test/$(t)
 	@fail=0; for t in $(TESTS); do \
 	  sh tools/runtest.sh $(EMU) $(B) $$t || fail=1; \
 	done; exit $$fail
+
+# A system disk: the CCP, the BDOS and the BIOS on the system tracks.
+# It is made once; "make sysgen" puts a new system on it and keeps its
+# files.
+SYSGEN = $(EMU) --drive A=$(B)/a.img \
+	$(foreach h,ccp bdos bios,--hex $(B)/os/$(h).hex) --sysgen A
+
+$(B)/a.img: | $(EMU) $(OS_HEX)
+	$(SYSGEN)
+
+sysgen: $(EMU) $(OS_HEX)
+	$(SYSGEN)
+
+run: $(EMU) $(OS_HEX) | $(B)/a.img
+	$(EMU) --rom $(B)/os/boot.hex --drive A=$(B)/a.img --drive B=$(B)/b.img
 
 clean:
 	rm -rf $(B)

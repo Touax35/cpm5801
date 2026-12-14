@@ -15,16 +15,19 @@ The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh580
 | Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
 | Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
 | BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives, cold and warm boot. Tested without BDOS |
-| BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E000H-F1CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
-| CCP | To do: translation of the Digital Research 8080 source |
+| BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E100H-F2CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
+| CCP (`os/ccp.asm`) | Works: hand translation of the DRI CP/M 2.2 CCP, D800H-E089H. DIR, ERA, TYPE, SAVE, REN, USER, drive change, and LH5801 `.COM` programs with their command tail and FCBs |
+| Utilities | To do: PIP, STAT, ED, ... are 8080 programs, to be written again or translated |
 
 ## Build and test
 
 ```bash
 git submodule update --init
 make                 # build/cpm5801
-make os              # build/os/boot.hex (ROM) and build/os/bios.hex
+make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
+make run             # boot CP/M: A: is build/a.img, B: is build/b.img
+make sysgen          # put a new system on build/a.img, keeping its files
 ```
 
 Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
@@ -54,16 +57,21 @@ Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The 
 
 Disks are images in the IBM 3740 geometry (77 tracks, 26 sectors of 128 bytes, skew 6), with 3 system tracks instead of 2. cpmtools reads and writes them with the `cpm5801` entry of [os/diskdefs](os/diskdefs). A missing image is created, formatted (E5).
 
+With a piped console input (a script of commands), the console status shows a waiting key only to a program that polls it again and again without printing, so that CP/M does not take the next commands for typeahead (which would stop DIR or TYPE). From a terminal, keys show at once.
+
 ## The system
 
-[os/cpm.inc](os/cpm.inc) gives the memory layout: TPA 0100H-D7FFH, CCP D800H, BDOS E000H, BIOS F200H, vectors FF00H. The 3 system tracks hold D800H-FEFFH exactly. `--sysgen A` writes that part of memory to the system tracks of A:.
+[os/cpm.inc](os/cpm.inc) gives the memory layout: TPA 0100H-D7FFH, CCP D800H, BDOS E100H, BIOS F300H, vectors FF00H. The CCP and the BDOS take more room in LH5801 code than in 8080 code, so the BDOS starts 900H above the CCP instead of 800H. The 3 system tracks hold D800H-FEFFH exactly. `--sysgen A` writes that part of memory to the system tracks of A:.
 
 The BIOS takes the 8080 registers mapped on the LH5801: C is UL, BC is U, DE is Y, HL is X, A is A. CP/M data structures (DPH, DPB, FCB, directory) keep the 8080 byte order, low byte first; code addresses are high byte first, as the CPU reads them.
 
 ```bash
-# a system disk from a CCP (here a test stand-in) and the BIOS, then boot
-build/cpm5801 --drive A=a.img --hex build/test/sysboot.hex --hex build/os/bios.hex --sysgen A
+# a system disk from the CCP, the BDOS and the BIOS, then boot (make run)
+build/cpm5801 --drive A=a.img --hex build/os/ccp.hex --hex build/os/bdos.hex \
+  --hex build/os/bios.hex --sysgen A
 build/cpm5801 --drive A=a.img --rom build/os/boot.hex
+# put a file on it from the host
+cpmcp -f cpm5801 a.img hello.txt 0:hello.txt
 ```
 
 ```

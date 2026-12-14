@@ -10,7 +10,8 @@
 | `NAME.bios` | Optional, empty. The BIOS (`build/os/bios.hex`) is loaded too. |
 | `NAME.boot` | Optional, empty. A boot test: `NAME.asm` stands in for the CCP. It is SYSGENed with the BIOS onto A:, and the machine starts from the boot ROM. |
 | `NAME.bdos` | Optional, empty. A BDOS test: the BIOS, the BDOS and `ccpstub.asm` are loaded, and the machine starts with the BIOS cold boot, which sets up page zero and goes through the stub to the program at 0100H. |
-| `NAME.pre`, `NAME.post` | Optional shell scripts, run in `build/test/` with NAME as `$1`, before and after the run. They use cpmtools (format `cpm5801` from `os/diskdefs`) to put files on B: (`NAME-b.img`) or check them. Without cpmtools the test is skipped. |
+| `NAME.sys` | Optional, empty. A system test: the CCP, the BDOS and the BIOS are SYSGENed onto A:, `NAME.asm` (at 0100H) is put there as `NAME.COM` with cpmtools (`tools/hex2com.py`), and the machine starts from the boot ROM. `NAME.in` holds the commands. |
+| `NAME.pre`, `NAME.post` | Optional shell scripts, run in `build/test/` with NAME as `$1`, before and after the run (after the SYSGEN of a system test). They use cpmtools (format `cpm5801` from `os/diskdefs`) to put files on B: (`NAME-b.img`) or check them. Without cpmtools the test is skipped. |
 | `NAME.lst-out` | Optional. The expected printer output (`printer.txt`). |
 
 Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are new, formatted images in `build/test/`.
@@ -24,3 +25,4 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `bdoscon` | BDOS console functions 1, 2, 5, 7, 8, 9, 10, 11, 12, 14, 25 through 0005H |
 | `bdosfile` | BDOS file functions on B:: make, sequential write past the first extent, close, open, sequential read to end of file, file size, random read and write, search first and next, rename, delete, login vector, DPB. `bdosfile.post` reads the file back with cpmtools |
 | `bdostype` | A file put on B: by cpmtools (`bdostype.pre`), opened and typed by the BDOS |
+| `system` | The whole system from the boot ROM: CCP prompt, DIR, TYPE, SAVE, REN, ERA (one file, `*.*` with Y), USER, drive change, select error and return to A:, `SYSTEM.COM` with its command tail and FCBs, return by RTN and by warm boot, command errors |

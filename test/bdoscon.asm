@@ -62,7 +62,11 @@
         bdos    9
         ; 11: console status: 'z' is waiting. CP/M 2.2 returns 01H and
         ; keeps the character for the next console input.
-        bdos    11
+        ; Wait for it, as the emulator shows a piped key only to a
+        ; program that waits.
+const1: bdos    11
+        CPI     A,#0
+        BZS     const1
         CPI     A,#1
         BZR     fail
         bdos    1

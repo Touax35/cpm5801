@@ -15,34 +15,45 @@ rm -f $d/$t.img $d/$t-b.img $d/printer.txt $d/punch.txt
 
 # Optional hooks, run in the test directory with the test name as $1:
 # NAME.pre before the run (e.g. to put files on B: with cpmtools), and
-# NAME.post after it (e.g. to check B:). Both need cpmtools.
+# NAME.post after it (e.g. to check B:). Both need cpmtools, and so do
+# the NAME.sys tests.
 src=$(pwd)/test
-if [ -f test/$t.pre ] || [ -f test/$t.post ]; then
+if [ -f test/$t.pre ] || [ -f test/$t.post ] || [ -f test/$t.sys ]; then
   if ! command -v cpmcp >/dev/null; then
     echo "SKIP  $t (needs cpmtools)"
     exit 0
   fi
   cp os/diskdefs $d/diskdefs
 fi
-if [ -f test/$t.pre ]; then
-  (cd $d && sh $src/$t.pre $t) || { echo "FAIL  $t (pre)"; exit 1; }
-fi
-
 if [ -f test/$t.boot ]; then
   # A boot test: NAME.hex stands in for the CCP. SYSGEN it with the
   # BIOS onto A:, then start from the boot ROM.
   $emu --drive A=$d/$t.img --hex $d/$t.hex --hex $b/os/bios.hex \
     --sysgen A || { echo "FAIL  $t (sysgen)"; exit 1; }
   set -- --rom $b/os/boot.hex
+elif [ -f test/$t.sys ]; then
+  # A system test: SYSGEN the CCP, the BDOS and the BIOS onto A:, put
+  # NAME.hex there as NAME.COM, and start from the boot ROM. NAME.in
+  # holds the commands.
+  $emu --drive A=$d/$t.img --hex $b/os/ccp.hex --hex $b/os/bdos.hex \
+    --hex $b/os/bios.hex --sysgen A || { echo "FAIL  $t (sysgen)"; exit 1; }
+  python3 tools/hex2com.py $d/$t.hex $d/$t.com &&
+    (cd $d && cpmcp -f cpm5801 $t.img $t.com 0:$t.com) ||
+    { echo "FAIL  $t (copy $t.com)"; exit 1; }
+  set -- --rom $b/os/boot.hex
 elif [ -f test/$t.bdos ]; then
   # A BDOS test: load the BIOS, the BDOS and the CCP stub, and start
   # with the BIOS cold boot. It sets up page zero and goes through the
   # stub to the test program at 0100H.
   set -- --hex $d/$t.hex --hex $b/os/bios.hex --hex $b/os/bdos.hex \
-    --hex $d/ccpstub.hex --pc 0xF200
+    --hex $d/ccpstub.hex --pc 0x$(sed -n 's/^BIOS *= *0x\([0-9A-Fa-f]*\).*/\1/p' os/cpm.inc)
 else
   set -- --hex $d/$t.hex --pc 0x0100
   [ -f test/$t.bios ] && set -- --hex $b/os/bios.hex "$@"
+fi
+
+if [ -f test/$t.pre ]; then
+  (cd $d && sh $src/$t.pre $t) || { echo "FAIL  $t (pre)"; exit 1; }
 fi
 
 # The emulator runs in the test directory, so that printer.txt and

@@ -130,7 +130,17 @@ gocpm:  LDI     A,#0xBA         ; 0000H: JMP wbootj
         LDI     UH,#>TBUFF
         LDI     UL,#<TBUFF
         SJP     setdma
+        ; A drive that does not exist (after "Bdos Err On X: Select"
+        ; and a warm boot) goes back to A:, user 0. The CCP stores the
+        ; bad drive number whole (X: is 17H), so its high nibble is no
+        ; user number.
         LDA     (CDISK)
+        ANI     A,#0x0F
+        CPI     A,#NDISKS
+        BCR     gocpm1
+        LDI     A,#0
+        STA     (CDISK)
+gocpm1: LDA     (CDISK)
         STA     UL
         JMP     CCP
 
@@ -169,10 +179,9 @@ const:  LDA     #(CON_STAT)
 const1: RTN
 
 ; CONIN: wait for a key, A = the key, 7 bits.
-conin:  LDA     #(CON_STAT)
-        ANI     A,#CON_RX_READY
-        BZS     conin
-        LDA     #(CON_DATA)
+; The data register waits for a key, and ends the emulator at the end
+; of a piped script, so there is no status loop here.
+conin:  LDA     #(CON_DATA)
         ANI     A,#0x7F
         RTN
 

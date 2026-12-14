@@ -109,6 +109,24 @@ static int console_ready(void)
   return 1;
 }
 
+/* A piped script holds the whole input at once, unlike a person typing.
+ * CP/M checks the keyboard while it prints (the BDOS for ^S, DIR and
+ * TYPE to stop on a key), and would eat the next command as typeahead.
+ * So with a piped input the status shows a waiting key only to a program
+ * that polls it again and again without printing: one that waits for a
+ * key. */
+#define SCRIPT_POLLS 1000
+static int script_polls;
+
+static int console_status(void)
+{
+  if (!isatty(STDIN_FILENO) && script_polls < SCRIPT_POLLS) {
+    script_polls++;
+    return 0;
+  }
+  return console_ready();
+}
+
 static int console_get(void)
 {
   int c;
@@ -130,6 +148,7 @@ static void console_put(int c)
 {
   unsigned char b = (unsigned char)c;
 
+  script_polls = 0;
   if (write(STDOUT_FILENO, &b, 1) < 0)
     exit_request = 1;
 }
@@ -198,7 +217,7 @@ static uint8_t io_read(uint16_t a)
 {
   switch (a) {
   case IO_CON_STAT:
-    return (console_ready() ? CON_RX_READY : 0) | CON_TX_READY;
+    return (console_status() ? CON_RX_READY : 0) | CON_TX_READY;
   case IO_CON_DATA:
     return (uint8_t)console_get();
   case IO_AUX_DATA: {
