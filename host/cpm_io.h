@@ -45,6 +45,13 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 #define DSK_ERR_WPROT    4
 #define DSK_ERR_CMD      5
 
+/* Disk geometries: the image size tells them apart. */
+#define FD_TRACKS        77      /* 8" floppy, IBM 3740: 250 KB */
+#define FD_SECTORS       26
+#define HD_TRACKS        512     /* hard disk: 8 MB */
+#define HD_SECTORS       128
+#define SECTOR_SIZE      128
+
 #define ROM_BASE         0xF800
 #define ROM_SIZE         0x0800
 

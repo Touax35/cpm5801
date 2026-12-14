@@ -247,11 +247,30 @@ dskchar:
         LDA     (dsk)
         SJP     pdrive
         pmsg    m_dsk1
-        ; 128 byte record capacity: (DSM+1) << BSH
+        ; 128 byte record capacity: (DSM+1) << BSH, 24 bits
         SJP     blocks
+        LDA     XL
+        STA     (pd_v)
+        LDA     XH
+        STA     (pd_v+1)
+        LDI     A,#0
+        STA     (pd_v+2)
         LDA     (dpb_bsh)
-        SJP     shlx
-        SJP     pdec
+        STA     (sh_n)
+dsk24:  LDA     (pd_v)
+        SHL
+        STA     (pd_v)
+        LDA     (pd_v+1)
+        ROL
+        STA     (pd_v+1)
+        LDA     (pd_v+2)
+        ROL
+        STA     (pd_v+2)
+        LDA     (sh_n)
+        DEC     A
+        STA     (sh_n)
+        BZR     dsk24
+        SJP     pdec24
         pmsg    m_dsk2
         ; kilobyte drive capacity: (DSM+1) << (BSH-3)
         SJP     blocks

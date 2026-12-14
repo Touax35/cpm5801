@@ -1,0 +1,7 @@
+# C: must hold an exact copy of BIG.DAT, and DUMP.COM copied from A:.
+set -e
+rm -f got.big2.dat got.dump.com
+cpmcp -f cpm5801-hd $1-c.img 0:big2.dat got.big2.dat
+cmp got.big2.dat big.dat
+cpmcp -f cpm5801-hd $1-c.img 0:dump.com got.dump.com
+cpmls -f cpm5801-hd $1-c.img 0:*.* > /dev/null

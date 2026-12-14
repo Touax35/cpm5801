@@ -13,3 +13,16 @@ diskdef cpm5801
   boottrk 3
   os 2.2
 end
+
+# CP/M-5801 hard disk C: 8 MB, 512 tracks of 128 sectors of 128 bytes,
+# 4 KB blocks, 1024 directory entries, no system tracks, no skew.
+diskdef cpm5801-hd
+  seclen 128
+  tracks 512
+  sectrk 128
+  blocksize 4096
+  maxdir 1024
+  skew 0
+  boottrk 0
+  os 2.2
+end

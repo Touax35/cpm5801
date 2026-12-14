@@ -184,17 +184,21 @@ static int disk_rw(int write_op)
   return DSK_OK;
 }
 
-static int attach_drive(int n, const char *path, int readonly)
+/* Attach an image. Its size gives its geometry: an 8 MB image is a
+   hard disk, anything else an 8" floppy. A missing image is created,
+   formatted (E5): a hard disk if hd is set. */
+static int attach_drive(int n, const char *path, int readonly, int hd)
 {
   struct drive *d = &drives[n];
-  long need;
+  long size, need;
 
   d->f = fopen(path, readonly ? "rb" : "r+b");
   if (!d->f && !readonly) {
-    /* A new disk: a formatted (E5) IBM 3740 image. */
     d->f = fopen(path, "w+b");
     if (d->f) {
-      for (need = 0; need < 77L * 26 * 128; need++)
+      need = hd ? (long)HD_TRACKS * HD_SECTORS * SECTOR_SIZE
+                : (long)FD_TRACKS * FD_SECTORS * SECTOR_SIZE;
+      while (need-- > 0)
         fputc(0xE5, d->f);
       fflush(d->f);
     }
@@ -203,10 +207,21 @@ static int attach_drive(int n, const char *path, int readonly)
     fprintf(stderr, "cpm5801: %s: %s\n", path, strerror(errno));
     return -1;
   }
+  fseek(d->f, 0, SEEK_END);
+  size = ftell(d->f);
   d->path = path;
-  d->tracks = 77;
-  d->sectors = 26;
-  d->secsize = 128;
+  d->secsize = SECTOR_SIZE;
+  if (size == (long)HD_TRACKS * HD_SECTORS * SECTOR_SIZE) {
+    d->tracks = HD_TRACKS;
+    d->sectors = HD_SECTORS;
+  } else {
+    if (hd) {
+      fprintf(stderr, "cpm5801: %s: not a hard disk image (8 MB)\n", path);
+      return -1;
+    }
+    d->tracks = FD_TRACKS;
+    d->sectors = FD_SECTORS;
+  }
   d->readonly = readonly;
   return 0;
 }
@@ -422,6 +437,9 @@ static void usage(void)
     "  --drive X=IMAGE     attach a disk image to drive X (A to P);\n"
     "                      a missing file is created, formatted\n"
     "  --ro X=IMAGE        the same, read-only\n"
+    "  --hd X=IMAGE        attach an 8 MB hard disk image (512 tracks of\n"
+    "                      128 sectors); a missing file is created.\n"
+    "                      CP/M-5801 has its hard disk in C:\n"
     "  --load ADDR,FILE    write the binary FILE into ME0 at ADDR\n"
     "  --hex FILE          write the Intel HEX FILE into ME0 (aslink -i)\n"
     "  --pc ADDR           start at ADDR instead of the reset vector\n"
@@ -444,13 +462,15 @@ int main(int argc, char **argv)
 
     if (!strcmp(o, "--rom") && v) {
       rom_path = v; i++;
-    } else if ((!strcmp(o, "--drive") || !strcmp(o, "--ro")) && v) {
+    } else if ((!strcmp(o, "--drive") || !strcmp(o, "--ro") ||
+                !strcmp(o, "--hd")) && v) {
       int n = (v[0] | 0x20) - 'a';
       if (n < 0 || n >= NDRIVES || v[1] != '=') {
         usage();
         return 2;
       }
-      if (attach_drive(n, v + 2, !strcmp(o, "--ro")) != 0)
+      if (attach_drive(n, v + 2, !strcmp(o, "--ro"),
+                       !strcmp(o, "--hd")) != 0)
         return 1;
       i++;
     } else if (!strcmp(o, "--load") && v) {

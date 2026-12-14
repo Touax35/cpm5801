@@ -12,7 +12,7 @@ A>stat *.*
   160    20k    2 R/W A:BIG.DAT
     3     1k    1 R/W A:DUMP.COM
     1     1k    1 R/W A:HELLO.TXT
-   25     4k    1 R/W A:STAT.COM
+   26     4k    1 R/W A:STAT.COM
 Bytes Remaining On A: 211k
 
 A>stat b:
@@ -100,7 +100,7 @@ A>stat *.*
   160    20k    2 R/W A:BIG.DAT
     3     1k    1 R/W A:DUMP.COM
     1     1k    1 R/W (A:HELLO.TXT)
-   25     4k    1 R/W A:STAT.COM
+   26     4k    1 R/W A:STAT.COM
 Bytes Remaining On A: 211k
 
 A>stat hello.txt $dir

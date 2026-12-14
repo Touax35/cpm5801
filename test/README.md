@@ -12,6 +12,7 @@
 | `NAME.bdos` | Optional, empty. A BDOS test: the BIOS, the BDOS and `ccpstub.asm` are loaded, and the machine starts with the BIOS cold boot, which sets up page zero and goes through the stub to the program at 0100H. |
 | `NAME.sys` | Optional. A system test: the CCP, the BDOS and the BIOS are SYSGENed onto A:, `NAME.asm` (at 0100H) is put there as `NAME.COM` with cpmtools (`tools/hex2com.py`), and the machine starts from the boot ROM. `NAME.asm` is optional. The file lists the utilities (`utils/NAME.asm`) to put on A: too. `NAME.in` holds the commands. |
 | `NAME.pre`, `NAME.post` | Optional shell scripts, run in `build/test/` with NAME as `$1`, before and after the run (after the SYSGEN of a system test). They use cpmtools (format `cpm5801` from `os/diskdefs`) to put files on B: (`NAME-b.img`) or check them. Without cpmtools the test is skipped. |
+| `NAME.hd` | Optional, empty. The hard disk C: is attached too: `NAME-c.img`, made by `NAME.pre` or new. |
 | `NAME.lst-out` | Optional. The expected printer output (`printer.txt`). |
 
 Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are new, formatted images in `build/test/`.
@@ -30,3 +31,4 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `stat` | STAT: space left, file sizes (two extents, sorted), DSK:, USR:, DEV:, VAL:, I/O byte assignment, $R/O $R/W $SYS $DIR, d:=R/O |
 | `pip` | PIP: wild-card copy to B:, file copy, copy onto itself, join, CON: LST: as source and destination, errors, the `*` mode. `pip.post` compares the copies with cpmtools |
 | `submit` | SUBMIT: parameters, `$$`, empty lines, the CCP running `$$$.SUB`, a missing file |
+| `hdisk` | The hard disk C:: STAT DSK:, a 300 KB file from cpmtools (10 directory entries, 16-bit block numbers), PIP copies to and on C:, ERA, space left. `hdisk.post` checks the copies with cpmtools |

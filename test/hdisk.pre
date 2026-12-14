@@ -1,0 +1,6 @@
+# A new hard disk C: with a 300 KB file (16-bit block numbers, several
+# directory entries) put there by cpmtools.
+set -e
+head -c 8388608 /dev/zero | tr '\0' '\345' > $1-c.img
+python3 -c "import sys; sys.stdout.buffer.write(bytes((i * 7 + i // 256) % 256 for i in range(307200)))" > big.dat
+cpmcp -f cpm5801-hd $1-c.img big.dat 0:big.dat

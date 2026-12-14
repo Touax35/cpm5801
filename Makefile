@@ -49,7 +49,7 @@ help:
 	@echo "make os         assemble the boot ROM, CCP, BDOS and BIOS ($(B)/os)"
 	@echo "make utils      assemble the utilities (utils/*.asm -> $(B)/utils/*.com)"
 	@echo "make test       run the machine tests (test/*.asm)"
-	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img"
+	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
 	@echo "make clean      remove $(B)/"
 	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS"
@@ -147,7 +147,8 @@ sysgen: $(EMU) $(OS_HEX) $(UTILS_COM)
 	$(SYSGEN)
 
 run: $(EMU) $(OS_HEX) | $(B)/a.img
-	$(EMU) --rom $(B)/os/boot.hex --drive A=$(B)/a.img --drive B=$(B)/b.img
+	$(EMU) --rom $(B)/os/boot.hex --drive A=$(B)/a.img --drive B=$(B)/b.img \
+	  --hd C=$(B)/c.img
 
 clean:
 	rm -rf $(B)

@@ -123,3 +123,83 @@ pd_pad: .ds     1
 pd_on:  .ds     1
 pd_dig: .ds     1
 pd_lo:  .ds     1
+
+; PDEC24: print the 24-bit value at pd_v (low byte first) in decimal,
+; right aligned in 5 columns at least. Changes pd_v.
+pdec24: PSH     X
+        PSH     Y
+        PSH     U
+        LDI     A,#0
+        STA     (pd_on)
+        LDI     A,#8            ; digits left
+        STA     (pd_n)
+        LDI     YH,#>pd_p24
+        LDI     YL,#<pd_p24
+p24a:   LDI     A,#0
+        STA     (pd_dig)
+p24b:   LDA     (pd_v)          ; pd_v - power, C set if no borrow
+        SEC
+        SBC     (Y)
+        STA     (pd_t)
+        INC     Y
+        LDA     (pd_v+1)
+        SBC     (Y)
+        STA     (pd_t+1)
+        INC     Y
+        LDA     (pd_v+2)
+        SBC     (Y)
+        DEC     Y
+        DEC     Y
+        BCR     p24c
+        STA     (pd_v+2)
+        LDA     (pd_t+1)
+        STA     (pd_v+1)
+        LDA     (pd_t)
+        STA     (pd_v)
+        LDA     (pd_dig)
+        INC     A
+        STA     (pd_dig)
+        BCH     p24b
+p24c:   LDA     (pd_dig)
+        BZR     p24d
+        LDA     (pd_on)
+        BZR     p24d
+        LDA     (pd_n)          ; the last digit always
+        CPI     A,#1
+        BZS     p24d
+        CPI     A,#6            ; a leading zero: blank in the last 5
+        BCS     p24e
+        LDI     A,#0x20
+        SJP     putc
+        BCH     p24e
+p24d:   LDI     A,#1
+        STA     (pd_on)
+        LDA     (pd_dig)
+        REC
+        ADI     A,#'0
+        SJP     putc
+p24e:   LDA     (pd_n)
+        DEC     A
+        STA     (pd_n)
+        BZS     p24f
+        INC     Y
+        INC     Y
+        INC     Y
+        BCH     p24a
+p24f:   POP     U
+        POP     Y
+        POP     X
+        RTN
+
+; powers of ten, 3 bytes, low byte first
+pd_p24: .db     0x80,0x96,0x98  ; 10000000
+        .db     0x40,0x42,0x0F  ; 1000000
+        .db     0xA0,0x86,0x01  ; 100000
+        .db     0x10,0x27,0x00  ; 10000
+        .db     0xE8,0x03,0x00  ; 1000
+        .db     0x64,0x00,0x00  ; 100
+        .db     0x0A,0x00,0x00  ; 10
+        .db     0x01,0x00,0x00  ; 1
+pd_v:   .ds     3
+pd_t:   .ds     2
+pd_n:   .ds     1

@@ -11,10 +11,10 @@ The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh580
 
 | Part | State |
 |---|---|
-| Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 disk images, boot ROM overlay |
+| Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 floppy images and an 8 MB hard disk, boot ROM overlay |
 | Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
 | Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
-| BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives, cold and warm boot. Tested without BDOS |
+| BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives (A:, B:, D: floppies, C: hard disk), cold and warm boot. Tested without BDOS |
 | BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E100H-F2CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
 | CCP (`os/ccp.asm`) | Works: hand translation of the DRI CP/M 2.2 CCP, D800H-E089H. DIR, ERA, TYPE, SAVE, REN, USER, drive change, and LH5801 `.COM` programs with their command tail and FCBs |
 | Utilities (`utils/`) | LH5801 programs, put on `build/a.img` by `make run`/`make sysgen`: DUMP (from DRI's DUMP.ASM); STAT, PIP and SUBMIT (new, with the commands and output of their CP/M 2.2 versions). To do: ED, DDT, LOAD/ASM (an LH5801 assembler) |
@@ -26,7 +26,7 @@ git submodule update --init
 make                 # build/cpm5801
 make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
-make run             # boot CP/M: A: is build/a.img, B: is build/b.img
+make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build/c.img
 make sysgen          # put a new system on build/a.img, keeping its files
 ```
 
@@ -56,6 +56,8 @@ Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The 
 | `EMU_EXIT` | F0FFH | any write stops the emulator; the value is the exit code |
 
 Disks are images in the IBM 3740 geometry (77 tracks, 26 sectors of 128 bytes, skew 6), with 3 system tracks instead of 2. cpmtools reads and writes them with the `cpm5801` entry of [os/diskdefs](os/diskdefs). A missing image is created, formatted (E5).
+
+C: is a hard disk: an 8 MB image (`--hd C=IMAGE`) of 512 tracks of 128 sectors, with 4 KB blocks, 1024 directory entries and no system tracks, the largest disk of the CP/M 2.2 BDOS. cpmtools: the `cpm5801-hd` entry. The controller tells the two kinds apart by the size of the image.
 
 With a piped console input (a script of commands), the console status shows a waiting key only to a program that polls it again and again without printing, so that CP/M does not take the next commands for typeahead (which would stop DIR or TYPE). From a terminal, keys show at once.
 

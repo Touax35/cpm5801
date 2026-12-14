@@ -16,6 +16,12 @@ DSK_DMA         =       0xF015  ; 2 bytes, buffer address in ME0
 DSK_CMD         =       0xF017  ; 1 read, 2 write
 DSK_STATUS      =       0xF018  ; 0 OK
 
+; disk geometries (the controller takes them from the image size)
+FD_TRACKS       =       77      ; 8" floppy, IBM 3740
+FD_SECTORS      =       26
+HD_TRACKS       =       512     ; 8 MB hard disk
+HD_SECTORS      =       128
+
 ROM_OFF         =       0xF01F  ; any write removes the boot ROM
 EMU_EXIT        =       0xF0FF  ; any write stops the emulator
 

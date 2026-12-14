@@ -11,7 +11,7 @@ b=$(cd "$2" && pwd)
 d=$b/test
 in=/dev/null
 [ -f test/$t.in ] && in=$(pwd)/test/$t.in
-rm -f $d/$t.img $d/$t-b.img $d/printer.txt $d/punch.txt
+rm -f $d/$t.img $d/$t-b.img $d/$t-c.img $d/printer.txt $d/punch.txt
 
 # Optional hooks, run in the test directory with the test name as $1:
 # NAME.pre before the run (e.g. to put files on B: with cpmtools), and
@@ -65,6 +65,8 @@ fi
 
 # The emulator runs in the test directory, so that printer.txt and
 # punch.txt land there.
+# NAME.hd: the hard disk C: too, NAME-c.img (made by NAME.pre, or new).
+[ -f test/$t.hd ] && set -- --hd C=$t-c.img "$@"
 (cd $d && "$emu" --drive A=$t.img --drive B=$t-b.img "$@" \
    --max-steps 20000000) < $in > $d/$t.got
 rc=$?

@@ -15,9 +15,10 @@
 ; The entries may change A, X, Y, U and the flags, like the 8080 BIOS.
 ; They return with RTN; call them with SJP.
 ;
-; Disks: 4 drives, A: to D:, 8" single density images (77 tracks,
+; Disks: 4 drives: A:, B: and D: are 8" single density images (77 tracks,
 ; 26 sectors of 128 bytes, skew 6), with 3 system tracks (see cpm.inc).
-; cpmtools: the "cpm5801" entry of os/diskdefs.
+; C: is an 8 MB hard disk (512 tracks of 128 sectors). cpmtools: the
+; "cpm5801" and "cpm5801-hd" entries of os/diskdefs.
 
         .title  CP/M-5801 BIOS
         .include "io.inc"
@@ -317,7 +318,7 @@ rw1:    RTN
 trans:  .db     1, 7,13,19,25, 5,11,17,23, 3, 9,15,21
         .db     2, 8,14,20,26, 6,12,18,24, 4,10,16,22
 
-; Disk parameter block, shared by the 4 drives.
+; Disk parameter block of the floppies A:, B: and D:.
 ; (77-SYSTRK)*SPT*128 does not fit in 16 bits: count 8-sector blocks.
 DSM     =       ((77-SYSTRK)*SPT)/8 - 1         ; 239: last 1 KB block
 DRM     =       63                              ; last directory entry
@@ -335,22 +336,40 @@ dpb:    lew     SPT             ; SPT  sectors per track
         lew     CKS             ; CKS
         lew     SYSTRK          ; OFF  reserved tracks
 
+; The hard disk C: 8 MB, HD_TRACKS tracks of HD_SECTORS sectors, no
+; skew, no system tracks. 4 KB blocks, 1024 directory entries, a fixed
+; disk (CKS = 0). The BDOS of CP/M 2.2 takes up to 8 MB.
+HDSM    =       HD_TRACKS*(HD_SECTORS/32) - 1   ; 2047: last 4 KB block
+HDRM    =       1023
+HALS    =       HDSM/8+1                        ; 256
+
+hdpb:   lew     HD_SECTORS      ; SPT
+        .db     5               ; BSH  block shift (4 KB blocks)
+        .db     31              ; BLM  block mask
+        .db     1               ; EXM  extent mask: 2 x 16 KB per entry
+        lew     HDSM            ; DSM
+        lew     HDRM            ; DRM
+        .db     0xFF            ; AL0  8 directory blocks (32 KB)
+        .db     0x00            ; AL1
+        lew     0               ; CKS  fixed disk: no check
+        lew     0               ; OFF
+
 ; Disk parameter headers, 16 bytes each, in drive order (SELDSK).
-        .macro  dph     csv, alv
-        lew     trans           ; XLT
+        .macro  dph     xlt, dp, csv, alv
+        lew     xlt             ; XLT
         lew     0               ; scratch for the BDOS
         lew     0
         lew     0
         lew     dirbuf          ; DIRBUF
-        lew     dpb             ; DPB
+        lew     dp              ; DPB
         lew     csv             ; CSV
         lew     alv             ; ALV
         .endm
 
-dph0:   dph     csv0, alv0
-        dph     csv1, alv1
-        dph     csv2, alv2
-        dph     csv3, alv3
+dph0:   dph     trans, dpb, csv0, alv0  ; A: floppy
+        dph     trans, dpb, csv1, alv1  ; B: floppy
+        dph     0, hdpb, csv2, alv2     ; C: hard disk
+        dph     trans, dpb, csv3, alv3  ; D: floppy
 
 ;-------------------------------------------------------------------------
 ; Messages.
@@ -376,11 +395,11 @@ dma:    .ds     2
 dirbuf: .ds     128             ; directory buffer of the BDOS
 csv0:   .ds     CKS
 csv1:   .ds     CKS
-csv2:   .ds     CKS
+csv2:                           ; C: has no check vector
 csv3:   .ds     CKS
 alv0:   .ds     ALS
 alv1:   .ds     ALS
-alv2:   .ds     ALS
+alv2:   .ds     HALS            ; C:
 alv3:   .ds     ALS
 stack:  .ds     64
 stktop:                         ; must stay below VECTORS (FF00H)
