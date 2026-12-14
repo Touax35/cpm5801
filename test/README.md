@@ -32,3 +32,4 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `pip` | PIP: wild-card copy to B:, file copy, copy onto itself, join, CON: LST: as source and destination, errors, the `*` mode. `pip.post` compares the copies with cpmtools |
 | `submit` | SUBMIT: parameters, `$$`, empty lines, the CCP running `$$$.SUB`, a missing file |
 | `hdisk` | The hard disk C:: STAT DSK:, a 300 KB file from cpmtools (10 directory entries, 16-bit block numbers), PIP copies to and on C:, ERA, space left. `hdisk.post` checks the copies with cpmtools |
+| `ed` | ED: #A, B, T, L, K, C, D, I (inline and insert mode), F, S, errors, E (NAME.BAK), H, Q, a new file |

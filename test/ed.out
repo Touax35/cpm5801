@@ -1,0 +1,97 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>ed hello.txt
+
+*#a
+
+*b#t
+first line
+second line
+third line
+
+*2l0t
+
+*i
+new line
+^Z
+
+*b#t
+first line
+second line
+new line
+third line
+
+*fsecond^Z0t
+second
+*bssecond^ZSECOND^Zb#t
+first line
+SECOND line
+new line
+third line
+
+*-b
+
+*i
+last line
+end^Z
+
+*b2k#t
+new line
+third line
+last line
+end
+*-2l2t
+new line
+third line
+
+*3c2d0t
+new
+*fnothere^Z
+BREAK "#" AT f
+*zz
+BREAK "?" AT z
+*e
+
+A>type hello.txt
+newine
+third line
+last line
+end
+A>type hello.bak
+first line
+second line
+third line
+
+A>ed new.txt
+NEW FILE
+*i
+one
+two
+^Z
+
+*h
+
+*#a#t
+one
+two
+
+*q
+Q-(Y/N)?y
+A>
+A>type new.txt
+one
+two
+
+A>ed x.txt
+NEW FILE
+*q
+Q-(Y/N)?n
+*
+
+*e
+
+A>dir
+A: ED       COM : HELLO    BAK : HELLO    TXT : NEW      TXT
+A: X        TXT
+A>

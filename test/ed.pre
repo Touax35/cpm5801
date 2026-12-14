@@ -1,0 +1,4 @@
+# HELLO.TXT for ED.
+set -e
+printf 'first line\r\nsecond line\r\nthird line\r\n\032' > hello.txt
+cpmcp -f cpm5801 $1.img hello.txt 0:hello.txt
