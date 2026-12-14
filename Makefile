@@ -103,6 +103,10 @@ $(B)/utils/%.hex: utils/%.asm $(INCS) $(wildcard utils/*.inc) $(AS) $(LINK)
 $(B)/utils/%.com: $(B)/utils/%.hex tools/hex2com.py
 	python3 tools/hex2com.py $< $@
 
+# The disassembler tables of DDT, from the instruction list of ASLH5801
+utils/distab.inc: tools/mkdistab.py tools/aslh5801/aslh5801/lh5801.csv
+	python3 tools/mkdistab.py tools/aslh5801/aslh5801/lh5801.csv $@
+
 # The utilities: utils/NAME.asm -> build/utils/NAME.com
 UTILS := $(basename $(notdir $(wildcard utils/*.asm)))
 UTILS_COM := $(foreach u,$(UTILS),$(B)/utils/$(u).com)
