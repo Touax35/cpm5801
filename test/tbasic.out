@@ -1,0 +1,244 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>tbasic b:primes
+
+TINY BASIC
+
+OK
+>LIST
+  10 rem the primes up to n, with the @ array
+  20 n=60
+  30 for i=2 to n; @(i)=0; next i
+  40 for i=2 to n
+  50 if @(i)=0 print #4,i,; for j=i*i to n step i; @(j)=1; next j
+  60 next i
+  70 print
+
+OK
+>RUN
+   2   3   5   7  11  13  17  19  23  29  31  37  41  43  47  53  59
+
+OK
+>10 REM EXPRESSIONS, PRINT, FOR, GOSUB
+>20 PRINT "SQUARES",
+>30 FOR I=1 TO 3; PRINT #3,I*I,; NEXT I
+>40 PRINT
+>50 FOR J=10 TO 1 STEP -3
+>60 PRINT J,
+>70 NEXT J
+>80 PRINT
+>90 GOSUB 200
+>100 A=5; B=-7
+>110 PRINT A+B, A-B, A*B, B/A, ABS(B), A>B, A<B, A=5, A#5, A>=5, A<=4
+>120 @(1)=11; @(2)=22; PRINT @(1)+@(2), @(2)-@(1)
+>130 IF A=5 PRINT "A IS FIVE"
+>140 IF A=6 PRINT "NO"
+>150 PRINT 'SINGLE', "DOUBLE"
+>160 S=0; FOR K=1 TO 100; S=S+K; NEXT K; PRINT "SUM", S
+>170 X=RND(10); IF X>0 IF X<11 PRINT "RND OK"
+>180 STOP
+>200 PRINT "IN GOSUB"
+>210 FOR I=1 TO 2; GOSUB 300; NEXT I
+>220 RETURN
+>300 PRINT "  DEEP", I
+>310 RETURN
+>RUN
+SQUARES  1  4  9
+    10     7     4     1
+IN GOSUB
+  DEEP     1
+  DEEP     2
+    -2    12   -35    -1     7     1     0     1     0     1     0
+    33    11
+A IS FIVE
+SINGLEDOUBLE
+SUM  5050
+RND OK
+
+OK
+>p. 32767+1
+HOW?
+
+OK
+>pr. 100*400
+HOW?
+
+OK
+>PRINT 7/0
+HOW?
+
+OK
+>PRINT -32767-1
+HOW?
+
+OK
+>PRINT 1+2*3-(4-6)/2, -(3), +4
+     8    -3     4
+
+OK
+>PRINT SIZE
+ 32767
+
+OK
+>x=3; print x*x, rnd(1), Abs(-2)
+     9     1     2
+
+OK
+>GOTO 999
+HOW?
+
+OK
+>RETURN
+WHAT?
+
+OK
+>NEXT
+WHAT?
+
+OK
+>LIST 300
+ 300 PRINT "  DEEP", I
+ 310 RETURN
+
+OK
+>FOO
+WHAT?
+
+OK
+>NEW
+
+OK
+>10 INPUT A, "B VALUE"B
+>20 PRINT A*B
+>30 INPUT X
+>40 PRINT "X=",X
+>50 PRINT "DIV", 10/(X-X)
+>60 PRINT "NOT HERE"
+>RUN
+A:6
+B VALUE:7
+    42
+X:Q+
+WHAT?
+X:2*3
+X=     6
+DIVHOW?
+  50 PRINT "DIV", 10/(X-X)?
+
+OK
+>10 FOR I=1 TO 3
+>20 FOR I=1 TO 2
+>30 PRINT I,
+>40 NEXT I
+>50 PRINT
+>60 NEXT I
+>RUN
+     1     2
+WHAT?
+  60 NEXT I?
+
+OK
+>NEW
+
+OK
+>10 GOSUB 10
+>RUN
+SORRY
+  10 GOSUB? 10
+
+OK
+>PRINT @(30000)
+SORRY
+
+OK
+>10 FOR I=32760 TO 32767 STEP 4
+>20 PRINT I
+>30 NEXT I
+>40 PRINT "OUT",I
+>RUN
+ 32760
+ 32764
+OUT 32764
+
+OK
+>NEW
+
+OK
+>10 GOTO 10
+>RUN
+
+OK
+>PRINT "STOPPED"
+STOPPED
+
+OK
+>PRINT 12345  6
+  1236
+
+OK
+>PRINT 1  2
+     2
+
+OK
+>PRINT 99}
+^PRINT 5
+     5
+
+OK
+>PRINT 3
+^PRINT 4
+     4
+
+OK
+>10 PRINT "TINY"
+>20 FOR I=1 TO 3; PRINT I,; NEXT I
+>30 PRINT
+>SAVE B:OUT
+
+OK
+>NEW
+
+OK
+>LIST
+
+OK
+>LOAD B:OUT
+
+OK
+>RUN
+TINY
+     1     2     3
+
+OK
+>20
+
+OK
+>LIST
+  10 PRINT "TINY"
+  30 PRINT
+
+OK
+>LOAD NOFILE
+HOW?
+
+OK
+>SAVE
+WHAT?
+
+OK
+>BYE 1
+WHAT?
+
+OK
+>BYE
+
+A>tbasic nofile
+
+TINY BASIC
+HOW?
+
+OK
+>bye
+
+A>

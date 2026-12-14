@@ -58,3 +58,60 @@ The counts of `WC WC.ASM` include the CR of each line.
 4. `wc.asm`: a file, records, 16-bit arithmetic in memory, and decimal output.
 
 The [programming guide](../reference/programming.md) explains the BDOS functions and the LH5801 rules that these programs use.
+
+## BASIC programs
+
+These programs are for TBASIC, the [Tiny BASIC](../reference/tbasic.md) interpreter. The test `tbexamples` loads and runs them on each `make test`, with the files as they are here: lines that end with LF only. TBASIC loads such files.
+
+| Program | Shows | Command |
+|---|---|---|
+| [primes.bas](primes.bas) | The `@` array, `FOR` with `STEP`, `GOSUB`, `PRINT` formats | `TBASIC PRIMES`, then `RUN` |
+| [guess.bas](guess.bas) | `INPUT` with a prompt, `RND`, `IF`, `GOTO` | `TBASIC GUESS`, then `RUN` |
+| [hanoi.bas](hanoi.bas) | A recursive `GOSUB`, with the `@` array as a stack | `TBASIC HANOI`, then `RUN` |
+| [table.bas](table.bas) | Two `FOR` loops, and a `PRINT` that does not end the line | `TBASIC TABLE`, then `RUN` |
+
+Copy them to drive A: with cpmtools, as above. They need no change of the line ends:
+
+```bash
+cp os/diskdefs build/
+for f in primes guess hanoi table; do
+  (cd build && cpmcp -f cpm5801 a.img ../docs/examples/$f.bas 0:$f.bas)
+done
+```
+
+The output of two of them:
+
+```
+A>TBASIC PRIMES
+
+TINY BASIC
+
+OK
+>RUN
+    2    3    5    7   11   13   17   19   23   29
+   31   37   41   43   47   53   59   61   67   71
+   73   79   83   89   97
+
+OK
+>BYE
+
+A>TBASIC HANOI
+
+TINY BASIC
+
+OK
+>RUN
+DISKS:3
+DISK 1 FROM 1 TO 3
+DISK 2 FROM 1 TO 2
+DISK 1 FROM 3 TO 2
+DISK 3 FROM 1 TO 3
+DISK 1 FROM 2 TO 1
+DISK 2 FROM 2 TO 3
+DISK 1 FROM 1 TO 3
+7 MOVES
+
+OK
+```
+
+`RND` takes its numbers from the code of TBASIC. So after each start of TBASIC, GUESS selects the same numbers: first 62, then 72.

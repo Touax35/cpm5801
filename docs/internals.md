@@ -23,7 +23,7 @@ This page explains how CP/M-5801 works inside. It is for readers who change the 
 
 CP/M 2.2 has three parts. The CCP reads the commands. The BDOS gives the system functions to programs. The BIOS is the interface to the hardware. Digital Research wrote the CCP and the BDOS in 8080 assembly language. Its rights holder released the sources for reuse in 2022.
 
-The CCP and the BDOS of CP/M-5801 are translations of `CCP.ASM` and `OS3BDOS.ASM`, routine by routine. The labels and the comments of the original stay in the translation. So you can compare each routine with the 8080 source. DUMP is a translation of `DUMP.ASM` in the same way. The BIOS, the boot ROM and the other utilities are new.
+The CCP and the BDOS of CP/M-5801 are translations of `CCP.ASM` and `OS3BDOS.ASM`, routine by routine. The labels and the comments of the original stay in the translation. So you can compare each routine with the 8080 source. DUMP is a translation of `DUMP.ASM` in the same way. TBASIC is a translation of Palo Alto Tiny BASIC 2.0 for the 8080 in the same way (see [TBASIC](#tbasic)). The BIOS, the boot ROM and the other utilities are new.
 
 ### Register mapping
 
@@ -152,6 +152,71 @@ The test `asm` makes `FORMS.ASM` with `tools/mkforms.py`. It contains every form
 ### LOAD
 
 LOAD clears the memory from its end to the BDOS. It then puts each byte of the HEX file at its address minus 0100H, plus the start of that memory. At the end, it writes the memory from 0100H to the last byte as the `.COM` file.
+
+### TBASIC
+
+`utils/tbasic.asm` is a translation of `tinybasic-2.0.asm`. The source is in the z80pack repository. That file is Palo Alto Tiny BASIC of Li-Chen Wang, in the Intel mnemonics of Roger Rauskolb. It has the CHGSGN fix of Udo Munk. The translation keeps the routines, the labels and the comments of the 8080 source, in the same order. It uses the register mapping of the CCP and the BDOS: HL is X, DE is Y (the text pointer), BC is U, A is A.
+
+#### The 8080 routines
+
+The 8080 source calls its seven most frequent routines with `RST 1` to `RST 7`. In the translation, they are subroutines with names: `tstv` (RST 7), `comp` (RST 4), `ignblk` (RST 5), `outc` (RST 2) and `expr` (RST 3). `finish` (RST 6) is a jump target, because the 8080 code removes its return address at once.
+
+`TSTC` (RST 1) is the macro `tstc ch, label`. The 8080 version reads the character and the distance of the jump from the two bytes after the `RST`. The macro skips the blanks and compares. If the character is different, the macro jumps to `label`. If the character is the same, it passes the character.
+
+If `QTSTG` of the 8080 finds a string, it skips the 3 bytes after its call (a jump). If the translation finds a string, it returns with C set. The caller branches on C.
+
+`CURRNT` points to the current line. The 8080 code points it into its own code to show two special cases: a direct command (the bytes `00 00` of an instruction) and `INPUT` (a negative byte). The translation points it to two constants: `zero` (`00 00`) and `negflg` (`00 80`).
+
+#### Flags and arithmetic
+
+`comp` sets C for X equal to or larger than Y, as the LH5801 does after a compare. The 8080 `RST 4` sets C for HL smaller than DE. So each `JC` after a compare becomes `BCR`, as in the BDOS. `FNDLN` keeps the 8080 meaning of C (set: past the end of the text), because its callers test it after other code. It sets C with `SEC` or `REC` just before it returns.
+
+The LH5801 has no sign flag. The translation tests bit 7 with `BII A,#0x80`. An addition tests the overflow with the V flag (`BVR`, `BVS`). The 8080 code compares the signs of the operands and of the result.
+
+#### The stack
+
+`PSH X` writes XL, then XH, at decreasing addresses. So a word on the stack has its high byte first. S points to the free byte under the top word. The top word is at S+1 and S+2. Three parts of the code depend on this order:
+
+- The macro `xthl` (the 8080 `XTHL`) pops the top word and pushes X back as two `PSH A`: the low byte first.
+- `XP18` (the relation operators) swaps the two top words of the stack in the same way.
+- `FOR` searches the stack for an active loop with the same variable. Each loop has 10 bytes, with `LOPVAR` at the top. The search starts at S+1 and compares the high byte first.
+
+`GOSUB` and `INPUT` keep the value of S in `STKGOS` and `STKINP`. `RETURN` and `INPERR` put it back with `STX S`.
+
+#### Tables
+
+`EXEC` compares the text with the words of a table. Each word ends with the address of its routine, high byte first, with bit 7 set. The macro `dwa` writes `.dw addr+0x8000`, because `.dw` puts the high byte first. `EXEC` jumps to the address with `STX P`. Before the compare, `EXEC` changes a lowercase letter to uppercase. `TSTV` does the same for variables. So programs can use lowercase.
+
+#### Memory
+
+| Area | Address |
+|---|---|
+| Code of TBASIC | 0100H to `lstrom` |
+| Data of TBASIC | after `lstrom` |
+| Program text | `txtbgn` (the end of the data) to `txtunf` |
+| Free memory, and the `@` array from its top down | `txtunf` to `varbgn` |
+| Variables A to Z | `varbgn`+2 to `varbgn`+53 |
+| Input buffer (80 characters) | `bufp` to `bufe` |
+| Stack (512 bytes) | `stklmt` to `stktop` |
+| BDOS | from the page at 0006H |
+
+`INIT` computes `stktop`, `stklmt`, `bufe`, `bufp` and `varbgn` from the page of the BDOS at 0006H. So TBASIC uses the memory of the CCP too. `BYE` does a warm boot, which loads the CCP again.
+
+The input buffer must be above the program text. For a direct command, the text pointer is in the buffer. `RUNNXL` stops at a text pointer past `txtunf`, so a direct command stops after its line.
+
+`RND` takes 16-bit numbers from the code of TBASIC, from `start` to `lstrom`. Each call starts one byte further. The 8080 version reads its ROM in the same way.
+
+#### Input and output
+
+`OUTC` prints with BDOS function 6. It does not use function 2, because function 2 reads the keyboard to find Ctrl-S. That read takes the keys from `CHKIO`. `CHKIO` reads with function 6 (FFH) and does not wait. `RUNSML` calls it before each statement, to find Ctrl-C and Ctrl-O.
+
+`GETLN` (a line of input) waits for each key with the BIOS entry CONIN. CP/M 2.2 has no BDOS function that waits for a key without an echo. A loop on function 6 works too, but with a script the emulator gives a key only after 1000 reads. That takes more than 100 000 instructions for each key. `getch` finds CONIN at the address of the warm boot jump (0001H) plus 6.
+
+#### SAVE and LOAD
+
+`SAVE` sets `outdev` to 1. Then `PUTCH` sends the characters to `fputc`, which fills the record buffer at 0080H and writes each full record. `SAVE` uses `PRTLN`, the routine of `LIST`. So the file is the same as the output of `LIST`.
+
+`LOAD` sets `loading` to 1 and reads the file into the input buffer, one line at a time. Each line goes to `ST3A`, the part of the main loop after `GETLN`. At the end of a line, `ST3A` goes back to `ldnext` while `loading` is 1. `RSTART` and `ERROR` set `loading` and `outdev` to 0.
 
 ## Tests
 

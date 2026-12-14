@@ -72,6 +72,7 @@ CP/M uses the type to know what the file contains:
 | `HEX` | A program in Intel HEX format, from ASM |
 | `PRN` | A listing from ASM |
 | `SUB` | A list of commands for SUBMIT |
+| `BAS` | A program for TBASIC |
 | `BAK` | The previous copy of a file that ED changed |
 | `$$$` | A temporary file |
 
@@ -118,6 +119,7 @@ The system disk contains these programs:
 | `DUMP` | Shows a file in hexadecimal |
 | `SUBMIT` | Runs the commands of a `.SUB` file |
 | `CRACK` | A game: find the combination of a safe |
+| `TBASIC` | Tiny BASIC: write and run programs in BASIC |
 
 The [utility reference](reference/utilities.md) describes each program.
 

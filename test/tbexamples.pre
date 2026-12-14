@@ -1,0 +1,7 @@
+# The BASIC programs of docs/examples, copied as they are: LF line ends,
+# as on Linux or macOS. LOAD accepts them.
+set -e
+r=$(cd "$(dirname "$0")/.." && pwd)
+for f in primes guess hanoi table; do
+  cpmcp -f cpm5801 $1.img $r/docs/examples/$f.bas 0:$f.bas
+done
