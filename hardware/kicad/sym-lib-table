@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "cpm5801")(type "KiCad")(uri "${KIPRJMOD}/cpm5801.kicad_sym")(options "")(descr "CP/M-5801"))
+)
