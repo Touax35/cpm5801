@@ -249,7 +249,7 @@ TBASIC
 TBASIC NAME
 ```
 
-TBASIC is Palo Alto Tiny BASIC, the interpreter of Li-Chen Wang. It shows `OK` and the prompt `>`. A line with a number goes into the program. A line without a number is a direct command. With a name, TBASIC first loads `NAME.BAS`. `BYE` goes back to CP/M.
+TBASIC is Palo Alto Tiny BASIC, the interpreter of Li-Chen Wang. It shows `OK` and the prompt `>`. A line with a number goes into the program. A line without a number is a direct command. With a name, TBASIC first loads `NAME.BAS`. `BYE` goes back to CP/M. The [TBASIC manual](../tbasic/README.md) teaches the language to beginners.
 
 | Command | Action |
 |---|---|

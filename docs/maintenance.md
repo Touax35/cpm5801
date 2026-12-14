@@ -141,7 +141,7 @@ git clone https://github.com/AminBlg/SimpleEnglish /tmp/se
 python3 /tmp/se/evals/ste_lint.py --type procedural docs/install.md
 ```
 
-The examples in the tutorials are real output. If you change a message or a utility, run the commands of the tutorials again. Then update the text. The test `examples` assembles and runs the programs in `docs/examples/`. The test `tbexamples` runs the BASIC programs there with TBASIC.
+The examples in the tutorials are real output. If you change a message or a utility, run the commands of the tutorials again. Then update the text. The test `examples` assembles and runs the programs in `docs/examples/`. The test `tbexamples` runs the BASIC programs there with TBASIC. The test `tbmanual` runs the examples of the TBASIC manual in `docs/tbasic/`. If you change TBASIC, compare its output with the code blocks of the manual.
 
 ## License
 

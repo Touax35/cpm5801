@@ -200,7 +200,7 @@ The LH5801 has no sign flag. The translation tests bit 7 with `BII A,#0x80`. An 
 | Stack (512 bytes) | `stklmt` to `stktop` |
 | BDOS | from the page at 0006H |
 
-`INIT` computes `stktop`, `stklmt`, `bufe`, `bufp` and `varbgn` from the page of the BDOS at 0006H. So TBASIC uses the memory of the CCP too. `BYE` does a warm boot, which loads the CCP again.
+`INIT` computes `stktop`, `stklmt`, `bufe`, `bufp` and `varbgn` from the page of the BDOS at 0006H. Then it sets the 56 bytes from `varbgn` to 0, so the variables A to Z start at 0. So TBASIC uses the memory of the CCP too. `BYE` does a warm boot, which loads the CCP again.
 
 The input buffer must be above the program text. For a direct command, the text pointer is in the buffer. `RUNNXL` stops at a text pointer past `txtunf`, so a direct command stops after its line.
 

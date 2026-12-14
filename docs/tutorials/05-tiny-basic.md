@@ -214,5 +214,6 @@ A>
 
 ## Next
 
+- The [TBASIC manual](../tbasic/README.md) has 10 lessons with exercises, techniques and a list of the error messages.
 - The [Tiny BASIC reference](../reference/tbasic.md) gives all commands, functions and messages.
 - The [example programs](../examples/README.md#basic-programs) contain four BASIC programs: a sieve for prime numbers, a game, the towers of Hanoi and a multiplication table.

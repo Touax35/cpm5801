@@ -119,7 +119,7 @@ The system disk contains these programs:
 | `DUMP` | Shows a file in hexadecimal |
 | `SUBMIT` | Runs the commands of a `.SUB` file |
 | `CRACK` | A game: find the combination of a safe |
-| `TBASIC` | Tiny BASIC: write and run programs in BASIC |
+| `TBASIC` | Tiny BASIC: write and run programs in BASIC. The [TBASIC manual](tbasic/README.md) teaches it to beginners |
 
 The [utility reference](reference/utilities.md) describes each program.
 

@@ -23,6 +23,7 @@
 ; - BS deletes a character as well as DEL, and ^U deletes the line as
 ;   well as '}'. A deleted character is rubbed out (BS, space, BS)
 ;   instead of echoed as a backslash.
+; - The variables A to Z are 0 at the start.
 ; - New direct commands: BYE goes back to CP/M, SAVE name writes the
 ;   program to name.BAS (a text file, as LIST shows it) and LOAD name
 ;   reads one (NEW, then each line as if typed). "TBASIC name" loads
@@ -1413,6 +1414,10 @@ init:   STA     (ocsw)
         SBI     A,#0
         STA     XH
         stxm    varbgn          ; the text ends there
+        LDI     A,#0            ; the variables A to Z start
+        LDI     UL,#55          ; at 0 (the 8080 version leaves
+iv1:    SIN     X               ; them as the memory was)
+        LOP     .+2-iv1
         ldxm    stktop
         STX     S
         SJP     crlf

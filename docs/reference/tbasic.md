@@ -1,6 +1,6 @@
 # Tiny BASIC reference
 
-[Tutorial 5](../tutorials/05-tiny-basic.md) teaches TBASIC step by step. This page gives the full language.
+[Tutorial 5](../tutorials/05-tiny-basic.md) teaches TBASIC step by step. The [TBASIC manual](../tbasic/README.md) teaches BASIC to beginners, with no knowledge of programming. This page gives the full language.
 
 TBASIC is Palo Alto Tiny BASIC, the BASIC interpreter of Li-Chen Wang (1976), for CP/M-5801. It is a translation to LH5801 code of version 2.0 for the Intel 8080. Roger Rauskolb published that version in *Interface Age* (December 1976). The translation includes the CHGSGN fix of Udo Munk (2019). The source of the translation is `utils/tbasic.asm`. [Internals](../internals.md#tbasic) explains the translation. The 8080 source is `altairsim/roms/tinybasic-2.0.asm` in [z80pack](https://github.com/udo-munk/z80pack).
 
@@ -106,7 +106,7 @@ You can type an expression, for example `2*3` or `B+1`. If the value has an erro
 
 The numbers are integers from -32767 to 32767.
 
-The 26 variables are `A` to `Z`. There is also an array, `@(n)`. Its size is the free memory: the memory that the program does not use.
+The 26 variables are `A` to `Z`. They hold 0 at the start of TBASIC. `RUN` and `NEW` do not change them. There is also an array, `@(n)`. Its size is the free memory: the memory that the program does not use.
 
 ## Expressions
 
@@ -147,6 +147,7 @@ For an error in a program, TBASIC also shows the line, with a `?` where it stopp
 - `BYE`, `SAVE` and `LOAD` are new. `TBASIC NAME` loads a program.
 - The line editor waits for keys with the BIOS. The 8080 version reads the serial port directly.
 - `SIZE` is 32767 at most, because the free memory can be larger.
+- The variables `A` to `Z` hold 0 at the start. In the 8080 version, they hold any value.
 
 ## Example
 
