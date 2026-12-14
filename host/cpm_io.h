@@ -17,7 +17,7 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 #define IO_CON_STAT      0xF000  /* R: bit 0 key ready, bit 1 can send */
 #define IO_CON_DATA      0xF001  /* R: read a key (waits). W: print */
 #define IO_LST_DATA      0xF002  /* W: printer, appended to printer.txt */
-#define IO_AUX_DATA      0xF003  /* R: reader. W: punch (punch.txt) */
+#define IO_AUX_DATA      0xF003  /* R: reader (reader.txt, then ^Z). W: punch (punch.txt) */
 
 #define IO_DSK_DRIVE     0xF010  /* 0 = A: ... 15 = P: */
 #define IO_DSK_TRACK_H   0xF011
