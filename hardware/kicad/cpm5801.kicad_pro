@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "filename": "cpm5801.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    ["2de2ac7e-fa20-5300-80fd-f2a4f709ea5f", "Root"],
+    ["fd08ba9b-aff3-5699-9152-4280992c99ed", "CPU LH5801, horloge, reset"],
+    ["852bd0f6-0b1b-56de-9ef9-db3a0ecc60d9", "Memoire et decodage"],
+    ["c383ac35-8b75-5c41-850f-b3a95425415a", "E-S : LH5810, console, imprimante"],
+    ["d9ce9697-4942-5880-972f-d8de474ca20e", "Stockage : carte microSD (SPI)"],
+    ["d1feb92e-8658-5d68-a99b-3b991e8e27bd", "Alimentation sur piles"]
+  ]
+}
