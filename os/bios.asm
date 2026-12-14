@@ -318,7 +318,8 @@ trans:  .db     1, 7,13,19,25, 5,11,17,23, 3, 9,15,21
         .db     2, 8,14,20,26, 6,12,18,24, 4,10,16,22
 
 ; Disk parameter block, shared by the 4 drives.
-DSM     =       ((77-SYSTRK)*SPT*128)/1024 - 1  ; 239: last 1 KB block
+; (77-SYSTRK)*SPT*128 does not fit in 16 bits: count 8-sector blocks.
+DSM     =       ((77-SYSTRK)*SPT)/8 - 1         ; 239: last 1 KB block
 DRM     =       63                              ; last directory entry
 CKS     =       (DRM+1)/4                       ; checked directory sectors
 ALS     =       DSM/8+1                         ; bytes of an allocation vector

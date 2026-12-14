@@ -27,3 +27,4 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `bdostype` | A file put on B: by cpmtools (`bdostype.pre`), opened and typed by the BDOS |
 | `system` | The whole system from the boot ROM: CCP prompt, DIR, TYPE, SAVE, REN, ERA (one file, `*.*` with Y), USER, drive change, select error and return to A:, `SYSTEM.COM` with its command tail and FCBs, return by RTN and by warm boot, command errors |
 | `dump` | DUMP of a 200-byte file, and of a missing file |
+| `stat` | STAT: space left, file sizes (two extents, sorted), DSK:, USR:, DEV:, VAL:, I/O byte assignment, $R/O $R/W $SYS $DIR, d:=R/O |

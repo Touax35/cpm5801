@@ -94,7 +94,7 @@ $(B)/test/%.hex: test/%.asm $(INCS) $(AS) $(LINK)
 	@cd $(B)/test && $(abspath $(AS)) -gloaxf $*.asm \
 		&& $(abspath $(LINK)) -n -i -u $* $*.rel
 
-$(B)/utils/%.hex: utils/%.asm $(INCS) utils/util.inc $(AS) $(LINK)
+$(B)/utils/%.hex: utils/%.asm $(INCS) $(wildcard utils/*.inc) $(AS) $(LINK)
 	@mkdir -p $(B)/utils
 	@cp utils/$*.asm utils/*.inc os/*.inc $(B)/utils/
 	@cd $(B)/utils && $(abspath $(AS)) -gloaxf $*.asm \

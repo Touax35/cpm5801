@@ -1,0 +1,1 @@
+statstat a:stat *.*stat b:statstat x.ystat dsk:stat usr:stat dev:stat val:stat con:=crt:,lst:=lpt:stat dev:stat con:=foo:stat hello.txt $r/ostat *.txtera hello.txtxstat hello.txt $r/wstat hello.txt $sysdirstat *.*stat hello.txt $dirstat hello.txt $foostat b:=r/ostat

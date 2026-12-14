@@ -1,0 +1,118 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>stat
+A: R/W, Space: 211k
+
+A>stat a:
+Bytes Remaining On A: 211k
+
+A>stat *.*
+ Recs  Bytes  Ext Acc
+  160    20k    2 R/W A:BIG.DAT
+    3     1k    1 R/W A:DUMP.COM
+    1     1k    1 R/W A:HELLO.TXT
+   25     4k    1 R/W A:STAT.COM
+Bytes Remaining On A: 211k
+
+A>stat b:
+Bytes Remaining On B: 238k
+
+A>stat
+A: R/W, Space: 211k
+B: R/W, Space: 238k
+
+A>stat x.y
+File Not Found
+
+A>stat dsk:
+    A: Drive Characteristics
+ 1920: 128 Byte Record Capacity
+  240: Kilobyte Drive  Capacity
+   64: 32  Byte Directory Entries
+   64: Checked  Directory Entries
+  128: Records/ Extent
+    8: Records/ Block
+   26: Sectors/ Track
+    3: Reserved  Tracks
+    B: Drive Characteristics
+ 1920: 128 Byte Record Capacity
+  240: Kilobyte Drive  Capacity
+   64: 32  Byte Directory Entries
+   64: Checked  Directory Entries
+  128: Records/ Extent
+    8: Records/ Block
+   26: Sectors/ Track
+    3: Reserved  Tracks
+
+A>stat usr:
+Active User : 0
+Active Files: 0 3
+
+A>stat dev:
+CON: is TTY:
+RDR: is TTY:
+PUN: is TTY:
+LST: is TTY:
+
+A>stat val:
+Temp R/O Disk: d:=R/O
+Set Indicator: d:filename.typ $R/O $R/W $SYS $DIR
+Disk Status  : DSK: d:DSK:
+User Status  : USR: d:USR:
+Iobyte Assign:
+CON: = TTY: CRT: BAT: UC1:
+RDR: = TTY: PTR: UR1: UR2:
+PUN: = TTY: PTP: UP1: UP2:
+LST: = TTY: CRT: LPT: UL1:
+
+A>stat con:=crt:,lst:=lpt:
+
+A>stat dev:
+CON: is CRT:
+RDR: is TTY:
+PUN: is TTY:
+LST: is LPT:
+
+A>stat con:=foo:
+Invalid Assignment
+
+A>stat hello.txt $r/o
+A:HELLO.TXT set to R/O
+
+A>stat *.txt
+ Recs  Bytes  Ext Acc
+    1     1k    1 R/O A:HELLO.TXT
+Bytes Remaining On A: 211k
+
+A>era hello.txt
+Bdos Err On A: File R/O
+A>stat hello.txt $r/w
+A:HELLO.TXT set to R/W
+
+A>stat hello.txt $sys
+(A:HELLO.TXT) set to SYS
+
+A>dir
+A: DUMP     COM : STAT     COM : BIG      DAT
+A>stat *.*
+ Recs  Bytes  Ext Acc
+  160    20k    2 R/W A:BIG.DAT
+    3     1k    1 R/W A:DUMP.COM
+    1     1k    1 R/W (A:HELLO.TXT)
+   25     4k    1 R/W A:STAT.COM
+Bytes Remaining On A: 211k
+
+A>stat hello.txt $dir
+A:HELLO.TXT set to DIR
+
+A>stat hello.txt $foo
+Invalid File Indicator
+
+A>stat b:=r/o
+
+A>stat
+A: R/W, Space: 211k
+B: R/O, Space: 238k
+
+A>
