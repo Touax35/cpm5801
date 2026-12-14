@@ -1,0 +1,9 @@
+# B:OUT.BAS, written by SAVE: the program as LIST shows it, CR LF, ^Z
+# up to the end of the record
+set -e
+rm -f got.out.bas
+cpmcp -f cpm5801 $1-b.img 0:out.bas got.out.bas
+printf '  10 PRINT "TINY"\r\n  20 FOR I=1 TO 3; PRINT I,; NEXT I\r\n  30 PRINT\r\n' > out.bas
+cmp -n $(wc -c < out.bas) out.bas got.out.bas
+test $(wc -c < got.out.bas) -eq 128
+test "$(tail -c +$(($(wc -c < out.bas) + 1)) got.out.bas | tr -d '\032')" = ""
