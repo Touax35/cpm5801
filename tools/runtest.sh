@@ -37,9 +37,16 @@ elif [ -f test/$t.sys ]; then
   # holds the commands.
   $emu --drive A=$d/$t.img --hex $b/os/ccp.hex --hex $b/os/bdos.hex \
     --hex $b/os/bios.hex --sysgen A || { echo "FAIL  $t (sysgen)"; exit 1; }
-  python3 tools/hex2com.py $d/$t.hex $d/$t.com &&
-    (cd $d && cpmcp -f cpm5801 $t.img $t.com 0:$t.com) ||
-    { echo "FAIL  $t (copy $t.com)"; exit 1; }
+  if [ -f $d/$t.hex ]; then
+    python3 tools/hex2com.py $d/$t.hex $d/$t.com &&
+      (cd $d && cpmcp -f cpm5801 $t.img $t.com 0:$t.com) ||
+      { echo "FAIL  $t (copy $t.com)"; exit 1; }
+  fi
+  # and the utilities that NAME.sys names
+  for u in $(cat test/$t.sys); do
+    (cd $d && cpmcp -f cpm5801 $t.img $b/utils/$u.com 0:$u.com) ||
+      { echo "FAIL  $t (copy $u.com)"; exit 1; }
+  done
   set -- --rom $b/os/boot.hex
 elif [ -f test/$t.bdos ]; then
   # A BDOS test: load the BIOS, the BDOS and the CCP stub, and start

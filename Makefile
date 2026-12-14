@@ -40,13 +40,14 @@ MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cp
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all os test sysgen run clean help
+.PHONY: all os utils test sysgen run clean help
 
 all: $(EMU)
 
 help:
 	@echo "make            build $(EMU)"
 	@echo "make os         assemble the boot ROM, CCP, BDOS and BIOS ($(B)/os)"
+	@echo "make utils      assemble the utilities (utils/*.asm -> $(B)/utils/*.com)"
 	@echo "make test       run the machine tests (test/*.asm)"
 	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
@@ -93,6 +94,23 @@ $(B)/test/%.hex: test/%.asm $(INCS) $(AS) $(LINK)
 	@cd $(B)/test && $(abspath $(AS)) -gloaxf $*.asm \
 		&& $(abspath $(LINK)) -n -i -u $* $*.rel
 
+$(B)/utils/%.hex: utils/%.asm $(INCS) utils/util.inc $(AS) $(LINK)
+	@mkdir -p $(B)/utils
+	@cp utils/$*.asm utils/*.inc os/*.inc $(B)/utils/
+	@cd $(B)/utils && $(abspath $(AS)) -gloaxf $*.asm \
+		&& $(abspath $(LINK)) -n -i -u $* $*.rel
+
+$(B)/utils/%.com: $(B)/utils/%.hex tools/hex2com.py
+	python3 tools/hex2com.py $< $@
+
+# The utilities: utils/NAME.asm -> build/utils/NAME.com
+UTILS := $(basename $(notdir $(wildcard utils/*.asm)))
+UTILS_COM := $(foreach u,$(UTILS),$(B)/utils/$(u).com)
+
+.PRECIOUS: $(B)/utils/%.hex
+
+utils: $(UTILS_COM)
+
 OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 
 os: $(OS_HEX)
@@ -102,21 +120,30 @@ os: $(OS_HEX)
 # .asm files are helpers, such as the CCP stub.
 TESTS := $(basename $(notdir $(wildcard test/*.out)))
 
-test: $(EMU) $(OS_HEX) $(B)/test/ccpstub.hex $(foreach t,$(TESTS),$(B)/test/$(t).hex)
+test: $(EMU) $(OS_HEX) $(UTILS_COM) $(B)/test/ccpstub.hex \
+	$(foreach t,$(TESTS),$(if $(wildcard test/$(t).asm),$(B)/test/$(t).hex))
 	@fail=0; for t in $(TESTS); do \
 	  sh tools/runtest.sh $(EMU) $(B) $$t || fail=1; \
 	done; exit $$fail
 
-# A system disk: the CCP, the BDOS and the BIOS on the system tracks.
-# It is made once; "make sysgen" puts a new system on it and keeps its
-# files.
+# A system disk: the CCP, the BDOS and the BIOS on the system tracks,
+# and the utilities (copied with cpmtools, when it is installed). It is
+# made once; "make sysgen" puts a new system and new utilities on it and
+# keeps its other files.
 SYSGEN = $(EMU) --drive A=$(B)/a.img \
-	$(foreach h,ccp bdos bios,--hex $(B)/os/$(h).hex) --sysgen A
+	$(foreach h,ccp bdos bios,--hex $(B)/os/$(h).hex) --sysgen A \
+	&& if command -v cpmcp >/dev/null; then \
+	  cp os/diskdefs $(B)/diskdefs; \
+	  for u in $(UTILS); do \
+	    (cd $(B) && cpmrm -f cpm5801 a.img 0:$$u.com 2>/dev/null; \
+	     cpmcp -f cpm5801 a.img utils/$$u.com 0:$$u.com) || exit 1; \
+	  done; \
+	else echo "cpmtools not found: no utilities on a.img"; fi
 
-$(B)/a.img: | $(EMU) $(OS_HEX)
+$(B)/a.img: | $(EMU) $(OS_HEX) $(UTILS_COM)
 	$(SYSGEN)
 
-sysgen: $(EMU) $(OS_HEX)
+sysgen: $(EMU) $(OS_HEX) $(UTILS_COM)
 	$(SYSGEN)
 
 run: $(EMU) $(OS_HEX) | $(B)/a.img

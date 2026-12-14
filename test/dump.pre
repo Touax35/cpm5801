@@ -1,0 +1,5 @@
+# A 200-byte file for DUMP: bytes 0, 1, 2, ... (two records, the second
+# one padded by cpmtools).
+set -e
+python3 -c "import sys; sys.stdout.buffer.write(bytes(range(200)))" > data.bin
+cpmcp -f cpm5801 $1.img data.bin 0:data.bin
