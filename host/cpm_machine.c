@@ -141,6 +141,7 @@ static int console_get(void)
   }
   c = peek_char;
   peek_char = -1;
+  script_polls = 0;     /* the next key waits for the next wait */
   return c;
 }
 
