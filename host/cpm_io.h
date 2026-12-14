@@ -48,4 +48,9 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 #define ROM_BASE         0xF800
 #define ROM_SIZE         0x0800
 
+/* --sysgen: the system image (CCP, BDOS, BIOS) and its tracks. Same
+   values as CCP and SYSTRK in os/cpm.inc. */
+#define SYSGEN_BASE      0xD800
+#define SYSGEN_TRACKS    3
+
 #endif

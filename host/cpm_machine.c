@@ -313,8 +313,10 @@ static int load_file(uint8_t *dst, size_t room, const char *path)
 }
 
 /* Intel HEX, as aslink -i writes it: data records (00) and the end
-   record (01). Data goes to ME0. */
-static int load_hex(const char *path)
+   record (01). The bytes at addresses base..base+size-1 go to dst;
+   any other address is an error. */
+static int load_hex(uint8_t *dst, uint32_t base, uint32_t size,
+                    const char *path)
 {
   FILE *f = fopen(path, "r");
   char line[600];
@@ -336,8 +338,16 @@ static int load_hex(const char *path)
       if (sscanf(line + 9 + 2 * i, "%2x", &b) != 1)
         goto bad;
       sum += b;
-      if (i < n && type == 0)
-        me0[(uint16_t)(addr + i)] = (uint8_t)b;
+      if (i < n && type == 0) {
+        uint32_t a = (addr + i) & 0xFFFF;
+        if (a < base || a - base >= size) {
+          fprintf(stderr, "cpm5801: %s:%d: address %04X outside %04X-%04X\n",
+                  path, lineno, a, base, base + size - 1);
+          fclose(f);
+          return -1;
+        }
+        dst[a - base] = (uint8_t)b;
+      }
     }
     if (sum & 0xFF)
       goto bad;
@@ -352,17 +362,52 @@ bad:
   return -1;
 }
 
+static int has_suffix(const char *s, const char *suf)
+{
+  size_t n = strlen(s), m = strlen(suf);
+  return n >= m && !strcmp(s + n - m, suf);
+}
+
+/* SYSGEN: write SYSGEN_BASE..SYSGEN_BASE+SYSGEN_TRACKS tracks of ME0 to
+   the system tracks of a drive, sector after sector (no skew). */
+static int sysgen(int n)
+{
+  int t, s;
+  uint16_t a = SYSGEN_BASE;
+
+  if (!drives[n].f) {
+    fprintf(stderr, "cpm5801: --sysgen: no disk in drive %c:\n", 'A' + n);
+    return -1;
+  }
+  dsk_drive = n;
+  for (t = 0; t < SYSGEN_TRACKS; t++)
+    for (s = 1; s <= drives[n].sectors; s++) {
+      dsk_track = t;
+      dsk_sector = s;
+      dsk_dma = a;
+      if (disk_rw(1) != DSK_OK) {
+        fprintf(stderr, "cpm5801: --sysgen: write error\n");
+        return -1;
+      }
+      a += drives[n].secsize;
+    }
+  return 0;
+}
+
 static void usage(void)
 {
   fprintf(stderr,
     "usage: cpm5801 [options]\n"
     "  --rom FILE          boot ROM, mapped at F800H-FFFFH until ROM_OFF\n"
+    "                      (binary, or Intel HEX if FILE ends in .hex)\n"
     "  --drive X=IMAGE     attach a disk image to drive X (A to P);\n"
     "                      a missing file is created, formatted\n"
     "  --ro X=IMAGE        the same, read-only\n"
     "  --load ADDR,FILE    write the binary FILE into ME0 at ADDR\n"
     "  --hex FILE          write the Intel HEX FILE into ME0 (aslink -i)\n"
     "  --pc ADDR           start at ADDR instead of the reset vector\n"
+    "  --sysgen X          write D800H-FEFFH of ME0 to the 3 system tracks\n"
+    "                      of drive X, then exit (after --hex/--load)\n"
     "  --max-steps N       stop after N instructions (tests)\n"
     "  --trace             print PC and registers before each instruction\n");
 }
@@ -372,7 +417,7 @@ int main(int argc, char **argv)
   const char *rom_path = NULL;
   long start_pc = -1;
   unsigned long long max_steps = 0, steps = 0;
-  int i;
+  int i, sysgen_drive = -1;
 
   for (i = 1; i < argc; i++) {
     const char *o = argv[i];
@@ -400,8 +445,15 @@ int main(int argc, char **argv)
         return 1;
       i++;
     } else if (!strcmp(o, "--hex") && v) {
-      if (load_hex(v) != 0)
+      if (load_hex(me0, 0, sizeof me0, v) != 0)
         return 1;
+      i++;
+    } else if (!strcmp(o, "--sysgen") && v) {
+      sysgen_drive = (v[0] | 0x20) - 'a';
+      if (sysgen_drive < 0 || sysgen_drive >= NDRIVES || v[1]) {
+        usage();
+        return 2;
+      }
       i++;
     } else if (!strcmp(o, "--pc") && v) {
       start_pc = strtol(v, NULL, 0) & 0xFFFF; i++;
@@ -415,6 +467,9 @@ int main(int argc, char **argv)
     }
   }
 
+  if (sysgen_drive >= 0)
+    return sysgen(sysgen_drive) == 0 ? 0 : 1;
+
   /* The model writes the PC-1500 start image through the hooks during its
      init: install the hooks after it, so that our RAM stays clean. */
   lh5801_model_init();
@@ -422,7 +477,10 @@ int main(int argc, char **argv)
 
   if (rom_path) {
     memset(rom, 0xFF, sizeof rom);
-    if (load_file(rom, sizeof rom, rom_path) != 0)
+    if (has_suffix(rom_path, ".hex") || has_suffix(rom_path, ".ihx")) {
+      if (load_hex(rom, ROM_BASE, ROM_SIZE, rom_path) != 0)
+        return 1;
+    } else if (load_file(rom, sizeof rom, rom_path) != 0)
       return 1;
     rom_on = 1;
   }

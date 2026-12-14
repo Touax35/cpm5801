@@ -1,0 +1,9 @@
+CONOUT ok
+CONST ok
+SELDSK A: B: ok
+SELDSK E: ok
+SECTRAN skew ok
+SECTRAN no table ok
+WRITE READ B: ok
+READ bad sector ok
+BIOS OK

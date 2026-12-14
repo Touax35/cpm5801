@@ -40,12 +40,13 @@ MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cp
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all test clean help
+.PHONY: all os test clean help
 
 all: $(EMU)
 
 help:
 	@echo "make            build $(EMU)"
+	@echo "make os         assemble the boot ROM and the BIOS ($(B)/os)"
 	@echo "make test       run the machine tests (test/*.asm)"
 	@echo "make clean      remove $(B)/"
 	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS"
@@ -73,28 +74,33 @@ $(AS) $(LINK):
 	@echo "MAKE  aslh5801 aslink"
 	@$(MAKE) --no-print-directory -C $(ASX)/asxmak/linux/build aslh5801 aslink > /dev/null
 
-# NAME.asm -> NAME.hex (Intel HEX), with the listing NAME.lst and the
-# linked listing NAME.rst. The sources are assembled in $(B), next to a
-# copy of the include files (os/*.inc, test/*.inc).
-$(B)/%.hex: test/%.asm test/lib.inc os/io.inc $(AS) $(LINK)
-	@mkdir -p $(B)
-	@cp test/$*.asm test/*.inc os/*.inc $(B)/
-	@cd $(B) && $(abspath $(AS)) -gloaxf $*.asm \
+# DIR/NAME.asm -> $(B)/DIR/NAME.hex (Intel HEX), with the listing
+# NAME.lst and the linked listing NAME.rst. Each source is assembled in
+# $(B)/DIR, next to a copy of the include files it may use.
+INCS := $(wildcard os/*.inc test/*.inc)
+
+$(B)/os/%.hex: os/%.asm $(INCS) $(AS) $(LINK)
+	@mkdir -p $(B)/os
+	@cp os/$*.asm os/*.inc $(B)/os/
+	@cd $(B)/os && $(abspath $(AS)) -gloaxf $*.asm \
 		&& $(abspath $(LINK)) -n -i -u $* $*.rel
 
-# Each test/NAME.asm is assembled at 0100H and run with the PC there.
-# test/NAME.in (optional) is fed to the console, and the console output
-# must equal test/NAME.out. The program ends by a write to EMU_EXIT.
+$(B)/test/%.hex: test/%.asm $(INCS) $(AS) $(LINK)
+	@mkdir -p $(B)/test
+	@cp test/$*.asm test/*.inc os/*.inc $(B)/test/
+	@cd $(B)/test && $(abspath $(AS)) -gloaxf $*.asm \
+		&& $(abspath $(LINK)) -n -i -u $* $*.rel
+
+OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex
+
+os: $(OS_HEX)
+
+# The tests: see test/README.md and tools/runtest.sh.
 TESTS := $(basename $(notdir $(wildcard test/*.asm)))
 
-test: $(EMU) $(foreach t,$(TESTS),$(B)/$(t).hex)
+test: $(EMU) $(OS_HEX) $(foreach t,$(TESTS),$(B)/test/$(t).hex)
 	@fail=0; for t in $(TESTS); do \
-	  rm -f $(B)/$$t.img; \
-	  in=/dev/null; [ -f test/$$t.in ] && in=test/$$t.in; \
-	  $(EMU) --drive A=$(B)/$$t.img --hex $(B)/$$t.hex --pc 0x0100 \
-	    --max-steps 10000000 < $$in > $(B)/$$t.got; rc=$$?; \
-	  if [ $$rc -eq 0 ] && cmp -s $(B)/$$t.got test/$$t.out; then echo "PASS  $$t"; \
-	  else echo "FAIL  $$t (exit $$rc)"; diff test/$$t.out $(B)/$$t.got | head -20; fail=1; fi; \
+	  sh tools/runtest.sh $(EMU) $(B) $$t || fail=1; \
 	done; exit $$fail
 
 clean:

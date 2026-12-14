@@ -13,7 +13,8 @@ The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh580
 |---|---|
 | Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 disk images, boot ROM overlay |
 | Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
-| BIOS | To do |
+| Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
+| BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives, cold and warm boot. Tested without BDOS |
 | BDOS, CCP | To do: translation of the Digital Research 8080 sources |
 
 ## Build and test
@@ -21,7 +22,8 @@ The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh580
 ```bash
 git submodule update --init
 make                 # build/cpm5801
-make test            # assemble and run test/*.asm
+make os              # build/os/boot.hex (ROM) and build/os/bios.hex
+make test            # assemble and run test/*.asm (test/README.md)
 ```
 
 Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
@@ -49,11 +51,23 @@ Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The 
 | `ROM_OFF` | F01FH | any write removes the boot ROM |
 | `EMU_EXIT` | F0FFH | any write stops the emulator; the value is the exit code |
 
-Disks are IBM 3740 images (77 tracks, 26 sectors of 128 bytes), the reference format of CP/M 2.2: cpmtools reads and writes them as `ibm-3740`. A missing image is created, formatted (E5).
+Disks are images in the IBM 3740 geometry (77 tracks, 26 sectors of 128 bytes, skew 6), with 3 system tracks instead of 2. cpmtools reads and writes them with the `cpm5801` entry of [os/diskdefs](os/diskdefs). A missing image is created, formatted (E5).
+
+## The system
+
+[os/cpm.inc](os/cpm.inc) gives the memory layout: TPA 0100H-D7FFH, CCP D800H, BDOS E000H, BIOS F200H, vectors FF00H. The 3 system tracks hold D800H-FEFFH exactly. `--sysgen A` writes that part of memory to the system tracks of A:.
+
+The BIOS takes the 8080 registers mapped on the LH5801: C is UL, BC is U, DE is Y, HL is X, A is A. CP/M data structures (DPH, DPB, FCB, directory) keep the 8080 byte order, low byte first; code addresses are high byte first, as the CPU reads them.
+
+```bash
+# a system disk from a CCP (here a test stand-in) and the BIOS, then boot
+build/cpm5801 --drive A=a.img --hex build/test/sysboot.hex --hex build/os/bios.hex --sysgen A
+build/cpm5801 --drive A=a.img --rom build/os/boot.hex
+```
 
 ```
 build/cpm5801 [--rom FILE] [--drive X=IMAGE] [--ro X=IMAGE]
-              [--load ADDR,FILE] [--hex FILE] [--pc ADDR]
+              [--load ADDR,FILE] [--hex FILE] [--pc ADDR] [--sysgen X]
               [--max-steps N] [--trace]
 ```
 

@@ -1,0 +1,15 @@
+# cpmtools disk definition of the CP/M-5801 8" disks: the IBM 3740
+# geometry with 3 system tracks instead of 2 (see os/cpm.inc).
+# cpmtools reads a file named diskdefs in the current directory, e.g.:
+#   cd os && cpmls -f cpm5801 ../build/test/sysboot.img
+
+diskdef cpm5801
+  seclen 128
+  tracks 77
+  sectrk 26
+  blocksize 1024
+  maxdir 64
+  skew 6
+  boottrk 3
+  os 2.2
+end
