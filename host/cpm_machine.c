@@ -48,6 +48,7 @@ static uint16_t dsk_track, dsk_sector, dsk_dma;
 static uint8_t dsk_status;
 
 static FILE *lst_file, *pun_file, *rdr_file;
+static int rdr_tried;
 
 static int exit_request = -1;
 static int trace;
@@ -237,7 +238,12 @@ static uint8_t io_read(uint16_t a)
   case IO_CON_DATA:
     return (uint8_t)console_get();
   case IO_AUX_DATA: {
-    int c = rdr_file ? fgetc(rdr_file) : EOF;
+    int c;
+    if (!rdr_file && !rdr_tried) {
+      rdr_file = fopen("reader.txt", "rb");   /* the paper tape reader */
+      rdr_tried = 1;
+    }
+    c = rdr_file ? fgetc(rdr_file) : EOF;
     return c == EOF ? 0x1A : (uint8_t)c;
   }
   case IO_DSK_DRIVE: return (uint8_t)dsk_drive;

@@ -7,7 +7,7 @@
 CON_STAT        =       0xF000  ; bit 0 key ready, bit 1 can send
 CON_DATA        =       0xF001  ; read a key (waits) / print a character
 LST_DATA        =       0xF002  ; printer
-AUX_DATA        =       0xF003  ; reader / punch
+AUX_DATA        =       0xF003  ; reader (reader.txt) / punch (punch.txt)
 
 DSK_DRIVE       =       0xF010  ; 0 = A: ... 15 = P:
 DSK_TRACK       =       0xF011  ; 2 bytes, high byte first

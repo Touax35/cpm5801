@@ -1,0 +1,10 @@
+# The example programs of docs/examples, and a text file for WC.
+set -e
+r=$(cd "$(dirname "$0")/.." && pwd)
+for f in hello upcase tail wc; do
+  sed 's/$/\r/' $r/docs/examples/$f.asm > $f.asm
+  printf '\032' >> $f.asm
+  cpmcp -f cpm5801 $1.img $f.asm 0:$f.asm
+done
+printf 'one\r\ntwo\r\nthree\r\n\032' > three.txt
+cpmcp -f cpm5801 $1.img three.txt 0:three.txt
