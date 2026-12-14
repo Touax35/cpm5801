@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "filename": "pc1500.kicad_pro",
+    "version": 1
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    ["e50e14bf-9e0d-5cb9-bb9a-b0218ce531e7", "Root"],
+    ["791ea39a-8488-5564-9aeb-b962057b038e", "CPU LH5801"],
+    ["e80df25c-ba8a-599f-b907-64f23b403a87", "E/S LH5810, horloge µPD1990AC, buzzer"],
+    ["0b9923fd-6c54-5d53-a8a8-991eca182183", "ROM, RAM, selection de boitiers, reset"],
+    ["7153cca8-aa65-5299-a571-347668e9c331", "Affichage : 4 x SC-882G"],
+    ["3486e53d-b1b2-5a45-9cad-7f88159fd224", "Connecteurs 40 et 60 broches, tampons"],
+    ["24c93b17-c74b-5b43-8879-24a648f417a9", "Alimentation"],
+    ["f32e6f50-f034-5eb5-b031-a41226dcb2df", "Matrice du clavier"]
+  ]
+}
