@@ -1,0 +1,51 @@
+# HELLO.ASM, ERRS.ASM and FORMS.ASM for ASM.
+set -e
+r=$(cd "$(dirname "$0")/.." && pwd)
+printf '%s\r\n' \
+  '; HELLO: a program for ASM and LOAD' \
+  'BDOS    EQU     0005H' \
+  'cr      =       13' \
+  'lf      =       10' \
+  '        ORG     100H' \
+  'start:  LDI     YH,#>msg        ; the message' \
+  '        LDI     YL,#<msg' \
+  '        LDI     UL,#9' \
+  '        SJP     BDOS' \
+  '        LDI     UL,#count-1' \
+  'loop:   LDI     A,#'"'"'*' \
+  '        STA     YL' \
+  '        PSH     U' \
+  '        LDI     UL,#2' \
+  '        SJP     BDOS' \
+  '        POP     U' \
+  '        LOP     .+2-loop' \
+  '        BCH     done' \
+  '        NOP' \
+  'done:   JMP     0' \
+  'msg:    DB      '"'"'Hello, world!'"'"',cr,lf,'"'"'$'"'" \
+  'count   EQU     3*2-1' \
+  'table:  DW      start,done-start,0x1234' \
+  '        DS      4' \
+  '        .db     <table,>table, '"'"'A, '"'"'B+1' \
+  '        VEJ     0xC0' \
+  '        BZS     loop' \
+  '        END' > hello.asm
+printf '\032' >> hello.asm
+printf '%s\r\n' \
+  '; errors' \
+  '        ORG     100H' \
+  'dup:    NOP' \
+  'dup:    NOP' \
+  '        LDI     A,#nosuch' \
+  '        FOO     1' \
+  '        LDA     A,B' \
+  '        BCH     far' \
+  '        DS      300' \
+  'far:    DB      1,2,3,4,5' \
+  '        END' > errs.asm
+printf '\032' >> errs.asm
+python3 $r/tools/mkforms.py $r/tools/aslh5801/aslh5801/lh5801.csv \
+  forms.asm formsref.asm
+for f in hello errs forms; do
+  cpmcp -f cpm5801 $1.img $f.asm 0:$f.asm
+done

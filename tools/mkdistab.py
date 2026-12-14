@@ -13,7 +13,15 @@ Tables (ASxxxx source):
            branch forward and back (1 byte), shown as its target, and
            '%' the opcode itself (the vector of VEJ).
   dis_t0, dis_fd: for each opcode, without and after the FD prefix,
-           a mnemonic number and a format number."""
+           a mnemonic number and a format number.
+  as_tab:  (only if AS_TAB is defined) for the assembler, every form
+           of every instruction: a mnemonic number, a format number,
+           flags (1: FD prefix, 2: the format has an operand value),
+           the opcode. The forms without a value come first, then
+           those with more literal characters. as_n is their number.
+           In these formats VEJ is one form, "%": the value is the
+           opcode, and LOP is "$", a raw distance back as in
+           ASLH5801."""
 
 import sys
 
@@ -62,7 +70,26 @@ def main():
         if old is None or (ops.startswith("A ") and not old[2]):
             table[op] = (mn, f, ops.startswith("A "))
     mns = ["???"] + sorted({v[0] for t in (t0, tfd) for v in t.values()})
-    fmts = sorted({v[1] for t in (t0, tfd) for v in t.values()})
+    asm = []
+    for mn, ops, enc in rows:
+        if mn == "VEJ":
+            f = "%"                     # one form: the value is the opcode
+        elif mn == "LOP":
+            f = "$"                     # ASLH5801: LOP .+2-label
+        else:
+            f = fmt_of(mn, ops)
+        fd = enc[0] == "FD"
+        op = int(enc[1 if fd else 0], 16)
+        val = any(c in f for c in "@$<>%")
+        if mn == "VEJ":
+            op = 0
+        if (mn, f, fd, op) not in [(a[0], a[1], a[2], a[3]) for a in asm]:
+            asm.append((mn, f, fd, op, val))
+    # the forms without a value first, then the more literal characters
+    # first: "(U),#$" before "(@),#$", "#(@)" before "#$"
+    asm.sort(key=lambda a: (a[4], -sum(c not in "@$<>%" for c in a[1])))
+    fmts = sorted({v[1] for t in (t0, tfd) for v in t.values()}
+                  | {a[1] for a in asm})
     with open(sys.argv[2], "w") as o:
         o.write("; Made by tools/mkdistab.py from lh5801.csv: do not edit.\n\n")
         o.write("dis_mn:\n")
@@ -77,6 +104,13 @@ def main():
                 o.write('dis_f%d: .ascii  "%s"\n        .db     0\n' % (i, f))
             else:
                 o.write("dis_f%d: .db     0\n" % i)
+        o.write("\n        .ifdef  AS_TAB\n")
+        o.write("as_n    =       %d\nas_tab:\n" % len(asm))
+        for mn, f, fd, op, val in asm:
+            o.write("        .db     %d,%d,%d,0x%02X  ; %s %s\n"
+                    % (mns.index(mn), fmts.index(f), fd | (2 if val else 0),
+                       op, mn, f))
+        o.write("as_end:\n        .endif\n")
         for name, t in (("dis_t0", t0), ("dis_fd", tfd)):
             o.write("\n%s:\n" % name)
             for op in range(256):

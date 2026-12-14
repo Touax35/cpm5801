@@ -1,0 +1,76 @@
+
+CP/M-5801 64K, BIOS 0.1
+
+A>ASM HELLO
+CP/M-5801 ASSEMBLER VERS 1.0
+0140H
+0 ERROR(S)
+END OF ASSEMBLY
+
+A>LOAD HELLO
+FIRST ADDRESS 0100
+LAST  ADDRESS 013F
+BYTES READ    003C
+RECORDS WRITTEN 01
+
+A>HELLO
+Hello, world!
+*****
+A>TYPE HELLO.PRN
+                ; HELLO: a program for ASM and LOAD
+  0005          BDOS    EQU     0005H
+  000D          cr      =       13
+  000A          lf      =       10
+  0100                  ORG     100H
+  0100 5801     start:  LDI     YH,#>msg        ; the message
+  0102 5A1F             LDI     YL,#<msg
+  0104 6A09             LDI     UL,#9
+  0106 BE0005           SJP     BDOS
+  0109 6A04             LDI     UL,#count-1
+  010B B52A     loop:   LDI     A,#'*
+  010D 1A               STA     YL
+  010E FDA8             PSH     U
+  0110 6A02             LDI     UL,#2
+  0112 BE0005           SJP     BDOS
+  0115 FD2A             POP     U
+  0117 880E             LOP     .+2-loop
+  0119 8E01             BCH     done
+  011B 38               NOP
+  011C BA0000   done:   JMP     0
+  011F 48656C6C+msg:    DB      'Hello, world!',cr,lf,'$'
+  0005          count   EQU     3*2-1
+  012F 0100001C+table:  DW      start,done-start,0x1234
+  0135                  DS      4
+  0139 2F014143         .db     <table,>table, 'A, 'B+1
+  013D C0               VEJ     0xC0
+  013E 9B35             BZS     loop
+                        END
+
+A>ASM ERRS.AZX
+CP/M-5801 ASSEMBLER VERS 1.0
+                ; errors
+  0100                  ORG     100H
+M 0100 38       dup:    NOP
+M 0101 38       dup:    NOP
+U 0102 B500             LDI     A,#nosuch
+O 0104                  FOO     1
+S 0104                  LDA     A,B
+R 0104 8E2C             BCH     far
+  0106                  DS      300
+  0232 01020304+far:    DB      1,2,3,4,5
+                        END
+0237H
+6 ERROR(S)
+END OF ASSEMBLY
+
+A>ASM FORMS.AAZ
+CP/M-5801 ASSEMBLER VERS 1.0
+033DH
+0 ERROR(S)
+END OF ASSEMBLY
+
+A>DIR
+A: ASM      COM : LOAD     COM : HELLO    ASM : ERRS     ASM
+A: FORMS    ASM : HELLO    HEX : HELLO    PRN : HELLO    COM
+A: FORMS    HEX
+A>

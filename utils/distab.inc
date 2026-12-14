@@ -216,6 +216,303 @@ dis_f41: .ascii  "YL"
 dis_f42: .ascii  "YL,#$"
         .db     0
 
+        .ifdef  AS_TAB
+as_n    =       291
+as_tab:
+        .db     1,4,1,0x23  ; ADC #(U)
+        .db     1,6,1,0x03  ; ADC #(X)
+        .db     1,8,1,0x13  ; ADC #(Y)
+        .db     7,4,1,0x29  ; AND #(U)
+        .db     7,6,1,0x09  ; AND #(X)
+        .db     7,8,1,0x19  ; AND #(Y)
+        .db     17,4,1,0x2F  ; BIT #(U)
+        .db     17,6,1,0x0F  ; BIT #(X)
+        .db     17,8,1,0x1F  ; BIT #(Y)
+        .db     24,4,1,0x27  ; CPA #(U)
+        .db     24,6,1,0x07  ; CPA #(X)
+        .db     24,8,1,0x17  ; CPA #(Y)
+        .db     26,4,1,0xAC  ; DCA #(U)
+        .db     26,6,1,0x8C  ; DCA #(X)
+        .db     26,8,1,0x9C  ; DCA #(Y)
+        .db     27,4,1,0x2C  ; DCS #(U)
+        .db     27,6,1,0x0C  ; DCS #(X)
+        .db     27,8,1,0x1C  ; DCS #(Y)
+        .db     29,6,1,0xD7  ; DRL #(X)
+        .db     30,6,1,0xD3  ; DRR #(X)
+        .db     32,4,1,0x2D  ; EOR #(U)
+        .db     32,6,1,0x0D  ; EOR #(X)
+        .db     32,8,1,0x1D  ; EOR #(Y)
+        .db     37,4,1,0x25  ; LDA #(U)
+        .db     37,6,1,0x05  ; LDA #(X)
+        .db     37,8,1,0x15  ; LDA #(Y)
+        .db     45,4,1,0x2B  ; ORA #(U)
+        .db     45,6,1,0x0B  ; ORA #(X)
+        .db     45,8,1,0x1B  ; ORA #(Y)
+        .db     58,4,1,0x21  ; SBC #(U)
+        .db     58,6,1,0x01  ; SBC #(X)
+        .db     58,8,1,0x11  ; SBC #(Y)
+        .db     70,4,1,0x2E  ; STA #(U)
+        .db     70,6,1,0x0E  ; STA #(X)
+        .db     70,8,1,0x1E  ; STA #(Y)
+        .db     1,14,0,0x23  ; ADC (U)
+        .db     1,16,0,0x03  ; ADC (X)
+        .db     1,18,0,0x13  ; ADC (Y)
+        .db     7,14,0,0x29  ; AND (U)
+        .db     7,16,0,0x09  ; AND (X)
+        .db     7,18,0,0x19  ; AND (Y)
+        .db     17,14,0,0x2F  ; BIT (U)
+        .db     17,16,0,0x0F  ; BIT (X)
+        .db     17,18,0,0x1F  ; BIT (Y)
+        .db     24,14,0,0x27  ; CPA (U)
+        .db     24,16,0,0x07  ; CPA (X)
+        .db     24,18,0,0x17  ; CPA (Y)
+        .db     26,14,0,0xAC  ; DCA (U)
+        .db     26,16,0,0x8C  ; DCA (X)
+        .db     26,18,0,0x9C  ; DCA (Y)
+        .db     27,14,0,0x2C  ; DCS (U)
+        .db     27,16,0,0x0C  ; DCS (X)
+        .db     27,18,0,0x1C  ; DCS (Y)
+        .db     29,16,0,0xD7  ; DRL (X)
+        .db     30,16,0,0xD3  ; DRR (X)
+        .db     32,14,0,0x2D  ; EOR (U)
+        .db     32,16,0,0x0D  ; EOR (X)
+        .db     32,18,0,0x1D  ; EOR (Y)
+        .db     37,14,0,0x25  ; LDA (U)
+        .db     37,16,0,0x05  ; LDA (X)
+        .db     37,18,0,0x15  ; LDA (Y)
+        .db     45,14,0,0x2B  ; ORA (U)
+        .db     45,16,0,0x0B  ; ORA (X)
+        .db     45,18,0,0x1B  ; ORA (Y)
+        .db     58,14,0,0x21  ; SBC (U)
+        .db     58,16,0,0x01  ; SBC (X)
+        .db     58,18,0,0x11  ; SBC (Y)
+        .db     70,14,0,0x2E  ; STA (U)
+        .db     70,16,0,0x0E  ; STA (X)
+        .db     70,18,0,0x1E  ; STA (Y)
+        .db     1,29,0,0xA2  ; ADC UH
+        .db     1,31,0,0x22  ; ADC UL
+        .db     1,34,0,0x82  ; ADC XH
+        .db     1,36,0,0x02  ; ADC XL
+        .db     1,39,0,0x92  ; ADC YH
+        .db     1,41,0,0x12  ; ADC YL
+        .db     24,29,0,0xA6  ; CPA UH
+        .db     24,31,0,0x26  ; CPA UL
+        .db     24,34,0,0x86  ; CPA XH
+        .db     24,36,0,0x06  ; CPA XL
+        .db     24,39,0,0x96  ; CPA YH
+        .db     24,41,0,0x16  ; CPA YL
+        .db     28,29,1,0x62  ; DEC UH
+        .db     28,31,0,0x62  ; DEC UL
+        .db     28,34,1,0x42  ; DEC XH
+        .db     28,36,0,0x42  ; DEC XL
+        .db     28,39,1,0x52  ; DEC YH
+        .db     28,41,0,0x52  ; DEC YL
+        .db     34,29,1,0x60  ; INC UH
+        .db     34,31,0,0x60  ; INC UL
+        .db     34,34,1,0x40  ; INC XH
+        .db     34,36,0,0x40  ; INC XL
+        .db     34,39,1,0x50  ; INC YH
+        .db     34,41,0,0x50  ; INC YL
+        .db     37,29,0,0xA4  ; LDA UH
+        .db     37,31,0,0x24  ; LDA UL
+        .db     37,34,0,0x84  ; LDA XH
+        .db     37,36,0,0x04  ; LDA XL
+        .db     37,39,0,0x94  ; LDA YH
+        .db     37,41,0,0x14  ; LDA YL
+        .db     58,29,0,0xA0  ; SBC UH
+        .db     58,31,0,0x20  ; SBC UL
+        .db     58,34,0,0x80  ; SBC XH
+        .db     58,36,0,0x00  ; SBC XL
+        .db     58,39,0,0x90  ; SBC YH
+        .db     58,41,0,0x10  ; SBC YL
+        .db     70,29,0,0x28  ; STA UH
+        .db     70,31,0,0x2A  ; STA UL
+        .db     70,34,0,0x08  ; STA XH
+        .db     70,36,0,0x0A  ; STA XL
+        .db     70,39,0,0x18  ; STA YH
+        .db     70,41,0,0x1A  ; STA YL
+        .db     3,28,1,0xEA  ; ADR U
+        .db     3,33,1,0xCA  ; ADR X
+        .db     3,38,1,0xDA  ; ADR Y
+        .db     28,23,0,0xDF  ; DEC A
+        .db     28,28,0,0x66  ; DEC U
+        .db     28,33,0,0x46  ; DEC X
+        .db     28,38,0,0x56  ; DEC Y
+        .db     34,23,0,0xDD  ; INC A
+        .db     34,28,0,0x64  ; INC U
+        .db     34,33,0,0x44  ; INC X
+        .db     34,38,0,0x54  ; INC Y
+        .db     38,28,0,0x67  ; LDE U
+        .db     38,33,0,0x47  ; LDE X
+        .db     38,38,0,0x57  ; LDE Y
+        .db     40,25,1,0x58  ; LDX P
+        .db     40,26,1,0x48  ; LDX S
+        .db     40,28,1,0x28  ; LDX U
+        .db     40,33,1,0x08  ; LDX X
+        .db     40,38,1,0x18  ; LDX Y
+        .db     41,28,0,0x65  ; LIN U
+        .db     41,33,0,0x45  ; LIN X
+        .db     41,38,0,0x55  ; LIN Y
+        .db     47,23,1,0x8A  ; POP A
+        .db     47,28,1,0x2A  ; POP U
+        .db     47,33,1,0x0A  ; POP X
+        .db     47,38,1,0x1A  ; POP Y
+        .db     48,23,1,0xC8  ; PSH A
+        .db     48,28,1,0xA8  ; PSH U
+        .db     48,33,1,0x88  ; PSH X
+        .db     48,38,1,0x98  ; PSH Y
+        .db     60,28,0,0x63  ; SDE U
+        .db     60,33,0,0x43  ; SDE X
+        .db     60,38,0,0x53  ; SDE Y
+        .db     66,28,0,0x61  ; SIN U
+        .db     66,33,0,0x41  ; SIN X
+        .db     66,38,0,0x51  ; SIN Y
+        .db     71,25,1,0x5E  ; STX P
+        .db     71,26,1,0x4E  ; STX S
+        .db     71,28,1,0x6A  ; STX U
+        .db     71,33,1,0x4A  ; STX X
+        .db     71,38,1,0x5A  ; STX Y
+        .db     4,0,0,0xF1  ; AEX 
+        .db     5,0,1,0xCE  ; AM0 
+        .db     6,0,1,0xDE  ; AM1 
+        .db     9,0,1,0xCC  ; ATP 
+        .db     10,0,1,0xEC  ; ATT 
+        .db     22,0,1,0x8E  ; CDV 
+        .db     23,0,0,0xF7  ; CIN 
+        .db     33,0,1,0xB1  ; HLT 
+        .db     35,0,1,0xBA  ; ITA 
+        .db     43,0,0,0x38  ; NOP 
+        .db     44,0,1,0x4C  ; OFF 
+        .db     49,0,1,0xC0  ; RDP 
+        .db     50,0,0,0xF9  ; REC 
+        .db     51,0,1,0xBE  ; RIE 
+        .db     52,0,0,0xDB  ; ROL 
+        .db     53,0,0,0xD1  ; ROR 
+        .db     54,0,0,0xE3  ; RPU 
+        .db     55,0,0,0xB8  ; RPV 
+        .db     56,0,0,0x8A  ; RTI 
+        .db     57,0,0,0x9A  ; RTN 
+        .db     61,0,1,0xC1  ; SDP 
+        .db     62,0,0,0xFB  ; SEC 
+        .db     63,0,0,0xD9  ; SHL 
+        .db     64,0,0,0xD5  ; SHR 
+        .db     65,0,1,0x81  ; SIE 
+        .db     68,0,0,0xE1  ; SPU 
+        .db     69,0,0,0xA8  ; SPV 
+        .db     72,0,0,0xF5  ; TIN 
+        .db     73,0,1,0xAA  ; TTA 
+        .db     2,5,3,0x6F  ; ADI #(U),#$
+        .db     2,7,3,0x4F  ; ADI #(X),#$
+        .db     2,9,3,0x5F  ; ADI #(Y),#$
+        .db     8,5,3,0x69  ; ANI #(U),#$
+        .db     8,7,3,0x49  ; ANI #(X),#$
+        .db     8,9,3,0x59  ; ANI #(Y),#$
+        .db     16,5,3,0x6D  ; BII #(U),#$
+        .db     16,7,3,0x4D  ; BII #(X),#$
+        .db     16,9,3,0x5D  ; BII #(Y),#$
+        .db     46,5,3,0x6B  ; ORI #(U),#$
+        .db     46,7,3,0x4B  ; ORI #(X),#$
+        .db     46,9,3,0x5B  ; ORI #(Y),#$
+        .db     2,15,2,0x6F  ; ADI (U),#$
+        .db     2,17,2,0x4F  ; ADI (X),#$
+        .db     2,19,2,0x5F  ; ADI (Y),#$
+        .db     2,3,3,0xEF  ; ADI #(@),#$
+        .db     8,15,2,0x69  ; ANI (U),#$
+        .db     8,17,2,0x49  ; ANI (X),#$
+        .db     8,19,2,0x59  ; ANI (Y),#$
+        .db     8,3,3,0xE9  ; ANI #(@),#$
+        .db     16,15,2,0x6D  ; BII (U),#$
+        .db     16,17,2,0x4D  ; BII (X),#$
+        .db     16,19,2,0x5D  ; BII (Y),#$
+        .db     16,3,3,0xED  ; BII #(@),#$
+        .db     46,15,2,0x6B  ; ORI (U),#$
+        .db     46,17,2,0x4B  ; ORI (X),#$
+        .db     46,19,2,0x5B  ; ORI (Y),#$
+        .db     46,3,3,0xEB  ; ORI #(@),#$
+        .db     2,13,2,0xEF  ; ADI (@),#$
+        .db     8,13,2,0xE9  ; ANI (@),#$
+        .db     16,13,2,0xED  ; BII (@),#$
+        .db     25,30,2,0x6C  ; CPI UH,#$
+        .db     25,32,2,0x6E  ; CPI UL,#$
+        .db     25,35,2,0x4C  ; CPI XH,#$
+        .db     25,37,2,0x4E  ; CPI XL,#$
+        .db     25,40,2,0x5C  ; CPI YH,#$
+        .db     25,42,2,0x5E  ; CPI YL,#$
+        .db     39,30,2,0x68  ; LDI UH,#$
+        .db     39,32,2,0x6A  ; LDI UL,#$
+        .db     39,35,2,0x48  ; LDI XH,#$
+        .db     39,37,2,0x4A  ; LDI XL,#$
+        .db     39,40,2,0x58  ; LDI YH,#$
+        .db     39,42,2,0x5A  ; LDI YL,#$
+        .db     46,13,2,0xEB  ; ORI (@),#$
+        .db     1,2,3,0xA3  ; ADC #(@)
+        .db     2,24,2,0xB3  ; ADI A,#$
+        .db     7,2,3,0xA9  ; AND #(@)
+        .db     8,24,2,0xB9  ; ANI A,#$
+        .db     16,24,2,0xBF  ; BII A,#$
+        .db     17,2,3,0xAF  ; BIT #(@)
+        .db     24,2,3,0xA7  ; CPA #(@)
+        .db     25,24,2,0xB7  ; CPI A,#$
+        .db     32,2,3,0xAD  ; EOR #(@)
+        .db     37,2,3,0xA5  ; LDA #(@)
+        .db     39,24,2,0xB5  ; LDI A,#$
+        .db     39,27,2,0xAA  ; LDI S,#@
+        .db     45,2,3,0xAB  ; ORA #(@)
+        .db     46,24,2,0xBB  ; ORI A,#$
+        .db     58,2,3,0xA1  ; SBC #(@)
+        .db     59,24,2,0xB1  ; SBI A,#$
+        .db     70,2,3,0xAE  ; STA #(@)
+        .db     1,12,2,0xA3  ; ADC (@)
+        .db     7,12,2,0xA9  ; AND (@)
+        .db     17,12,2,0xAF  ; BIT (@)
+        .db     24,12,2,0xA7  ; CPA (@)
+        .db     32,12,2,0xAD  ; EOR (@)
+        .db     37,12,2,0xA5  ; LDA (@)
+        .db     45,12,2,0xAB  ; ORA (@)
+        .db     58,12,2,0xA1  ; SBC (@)
+        .db     70,12,2,0xAE  ; STA (@)
+        .db     1,1,2,0xB3  ; ADC #$
+        .db     7,1,2,0xB9  ; AND #$
+        .db     17,1,2,0xBF  ; BIT #$
+        .db     24,1,2,0xB7  ; CPA #$
+        .db     31,1,2,0xBD  ; EAI #$
+        .db     32,1,2,0xBD  ; EOR #$
+        .db     37,1,2,0xB5  ; LDA #$
+        .db     45,1,2,0xBB  ; ORA #$
+        .db     58,1,2,0xB1  ; SBC #$
+        .db     11,20,2,0x9E  ; BCH <
+        .db     11,21,2,0x8E  ; BCH >
+        .db     12,20,2,0x91  ; BCR <
+        .db     12,21,2,0x81  ; BCR >
+        .db     13,20,2,0x93  ; BCS <
+        .db     13,21,2,0x83  ; BCS >
+        .db     14,20,2,0x95  ; BHR <
+        .db     14,21,2,0x85  ; BHR >
+        .db     15,20,2,0x97  ; BHS <
+        .db     15,21,2,0x87  ; BHS >
+        .db     18,20,2,0x9D  ; BVR <
+        .db     18,21,2,0x8D  ; BVR >
+        .db     19,20,2,0x9F  ; BVS <
+        .db     19,21,2,0x8F  ; BVS >
+        .db     20,20,2,0x99  ; BZR <
+        .db     20,21,2,0x89  ; BZR >
+        .db     21,20,2,0x9B  ; BZS <
+        .db     21,21,2,0x8B  ; BZS >
+        .db     36,22,2,0xBA  ; JMP @
+        .db     42,10,2,0x88  ; LOP $
+        .db     67,22,2,0xBE  ; SJP @
+        .db     74,10,2,0xC1  ; VCR $
+        .db     75,10,2,0xC3  ; VCS $
+        .db     76,11,2,0x00  ; VEJ %
+        .db     77,10,2,0xC5  ; VHR $
+        .db     78,10,2,0xC7  ; VHS $
+        .db     79,10,2,0xCD  ; VMJ $
+        .db     80,10,2,0xCF  ; VVS $
+        .db     81,10,2,0xC9  ; VZR $
+        .db     82,10,2,0xCB  ; VZS $
+as_end:
+        .endif
+
 dis_t0:
         .db     58,36  ; 00 SBC XL
         .db     58,16  ; 01 SBC (X)

@@ -34,4 +34,5 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `crack` | The CRACK game with a seed from the command tail: tries scored with + and -, keys refused (bell), BS, a safe cracked, Y/N, Q to give up, the tally |
 | `hdisk` | The hard disk C:: STAT DSK:, a 300 KB file from cpmtools (10 directory entries, 16-bit block numbers), PIP copies to and on C:, ERA, space left. `hdisk.post` checks the copies with cpmtools |
 | `ed` | ED: #A, B, T, L, K, C, D, I (inline and insert mode), F, S, errors, E (NAME.BAK), H, Q, a new file |
+| `asm` | ASM and LOAD: HELLO.ASM assembled, loaded and run, its listing; errors (M, U, O, S, R) with the listing on the console; FORMS.ASM, every form of every instruction (`tools/mkforms.py`), whose code `asm.post` compares with that of ASLH5801 |
 | `debug` | DDT: DEBUG.COM read and listed (the disassembler), breakpoints, X, G back to the CCP, H, S, D, F, M, I (FCB and tail), R of a missing file, errors, G0 |

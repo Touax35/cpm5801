@@ -1,0 +1,25 @@
+# FORMS.HEX of ASM must hold the code ASLH5801 makes of formsref.asm.
+set -e
+r=$(cd "$(dirname "$0")/.." && pwd)
+rm -f forms.hex formsref.hex formsref.rel formsref.hlr
+cpmcp -f cpm5801 $1.img 0:forms.hex forms.hex
+$r/tools/aslh5801/asxmak/linux/exe/aslh5801 -o formsref.asm
+$r/tools/aslh5801/asxmak/linux/exe/aslink -n -i formsref formsref.rel \
+  > /dev/null
+python3 - forms.hex formsref.hex <<'PY'
+import sys
+def load(p):
+    m = {}
+    for l in open(p, errors="replace"):
+        l = l.strip()
+        if l.startswith(":") and l[7:9] == "00":
+            a = int(l[3:7], 16)
+            for i in range(int(l[1:3], 16)):
+                m[a + i] = l[9 + 2 * i:11 + 2 * i]
+    return m
+a, b = load(sys.argv[1]), load(sys.argv[2])
+bad = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+if bad or not a:
+    print("FORMS.HEX differs at %04X" % (bad[0] if bad else 0))
+    sys.exit(1)
+PY
