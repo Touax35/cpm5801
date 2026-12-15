@@ -1,0 +1,6 @@
+// HELLO.PM8: the minimum program.
+// "HELLO". main is the start; println writes its arguments, then CR LF.
+
+fn main() {
+    println("Hello from Pomar-8!")
+}

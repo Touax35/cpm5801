@@ -10,6 +10,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
 | Write programs | [Programming guide](reference/programming.md), [ASM language](reference/asm-language.md) and the [example programs](examples/README.md) |
 | Learn to program, with no experience | The [TBASIC manual](tbasic/README.md) |
 | Write programs in BASIC | [Tutorial 5](tutorials/05-tiny-basic.md) and the [Tiny BASIC reference](reference/tbasic.md) |
+| Read the design of Pomar-8, a compiled language planned for CP/M-5801 | [Pomar-8](pomar8/README.md) |
 | Know the hardware and the emulator | [Machine reference](reference/machine.md) |
 | Understand the design | [Internals](internals.md) |
 | Change, test or extend the system | [Maintenance guide](maintenance.md) |
@@ -34,6 +35,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
   - [Machine and emulator](reference/machine.md)
 - [TBASIC manual for beginners](tbasic/README.md)
 - [Example programs](examples/README.md)
+- [Pomar-8: specification and plan](pomar8/README.md)
 - [Internals](internals.md)
 - [Maintenance guide](maintenance.md)
 - [Glossary](glossary.md)
