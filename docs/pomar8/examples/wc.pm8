@@ -1,0 +1,43 @@
+// WC.PM8: count the lines, the words and the characters of a text file.
+// "WC NAME.TYP". The Pomar-8 version of ../../examples/wc.asm, with words.
+// Shows: the file module, an own value (File) that must be closed on
+// every path, errors handed up with orelse return, and a struct result.
+
+import file
+import os
+
+let EOF = 0x1A          // the end of a CP/M text file
+let LF = 0x0A
+
+struct Counts { lines: u16, words: u16, chars: u16 }
+
+fn main() -> Nothing | file::FileError {      // an error prints "error: NotFound"
+    let name = os::tail().trim()
+    if name.len() == 0 {
+        println("Usage: WC NAME.TYP")
+        return
+    }
+    let own f = file::File.open(name) orelse return
+    let counts = count(&mut f)
+    file::close(own f) orelse return           // without this line: "f is own and not consumed"
+    println(counts.lines, " lines")
+    println(counts.words, " words")
+    println(counts.chars, " characters")
+}
+
+// Read f up to its end: the last record, or the first ^Z. The counts are
+// u16: past 65 535 characters, a checked build stops with an overflow.
+fn count(f: *mut file::File) -> Counts {
+    let mut c = Counts(lines = 0, words = 0, chars = 0)
+    let mut in_word = false
+    loop {
+        let b = mut f.read_byte() orelse break  // none after the last record
+        if b == EOF then break
+        set c.chars += 1
+        if b == LF then set c.lines += 1
+        let space = b <= c' '
+        if not space and not in_word then set c.words += 1
+        set in_word = not space
+    }
+    return c
+}

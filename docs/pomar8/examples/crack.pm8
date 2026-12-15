@@ -1,0 +1,243 @@
+// CRACK.PM8: crack the safe, a code-breaking game. "CRACK" or "CRACK seed".
+//
+// The Pomar-8 version of utils/crack.asm, with the same dialogue. The safe
+// opens with a combination of 4 different digits. You have 10 tries; after
+// each one the lock tells you how many digits are right and in the right
+// place (+), and how many are right but in the wrong place (-). Q gives up,
+// ^C goes back to CP/M.
+//
+// The combination comes from a 16-bit xorshift generator. Its seed is the
+// decimal number of the command tail, if there is one (the same seed gives
+// the same safes). Otherwise the program counts while it waits for the
+// first key, and stirs the generator while it waits for each key.
+//
+// Shows: structs passed by *mut and *T with the dot call, fixed arrays and
+// slices, if x == { }, an error (Quit) that goes up from deep in the
+// program, wrapping arithmetic and bit operations.
+
+import con
+import os
+
+#stack(128)
+
+let TRIES: u8 = 10
+let DIGITS = 4
+let BEL = 0x07
+let BS = 0x08
+let CR = 0x0D
+let DEL = 0x7F
+let CTRL_C = 0x03
+
+error Quit                      // ^C: back to CP/M
+
+struct Safe {
+    seed: u16                   // the state of the generator, never 0
+    stir: bool                  // no seed: each poll of the keyboard stirs it
+    code: [DIGITS]u8            // the combination, ASCII digits
+    guess: [DIGITS]u8           // the try being typed
+    count: u8                   // the keys of the try so far
+}
+
+struct Tally { games: u8, wins: u8 }
+struct Score { plus: u8, minus: u8 }
+
+fn main() {
+    let mut safe = Safe(seed = 0, stir = false, code = [DIGITS]u8(fill = 0),
+                        guess = [DIGITS]u8(fill = 0), count = 0)
+    let mut has_seed = false
+    for ch in os::tail() {                          // the seed: the digits of the tail
+        if ch >= c'0' and ch <= c'9' {
+            set safe.seed = wrapping_add(wrapping_mul(safe.seed, 10), ch - c'0')
+            set has_seed = true
+        }
+    }
+
+    title()
+    if not has_seed {                               // no seed: count until a key comes
+        print("\r\nPress any key to start.")
+        loop {
+            set safe.seed = wrapping_add(safe.seed, 1)
+            if con::key() != none then break
+        }
+        con::crlf()
+        set safe.stir = true
+    }
+    if safe.seed == 0 then set safe.seed = 1        // xorshift needs a seed other than 0
+
+    let mut tally = Tally(games = 0, wins = 0)
+    loop {
+        play(&mut safe, &mut tally) orelse {        // ^C while typing a try
+            con::crlf()
+            break
+        }
+        print("\r\nAnother safe (Y/N)? ")
+        let more = ask_more(&mut safe) orelse break
+        if not more {
+            println()
+            print("Safes cracked: ", tally.wins, " of ", tally.games, ".")
+            break
+        }
+    }
+    con::crlf()
+}
+
+fn title() {
+    println()
+    println("CRACK THE SAFE")
+    println()
+    println("The safe opens with 4 different digits. You have 10 tries.")
+    println("After each try, the lock clicks:")
+    println("  +  for a right digit in the right place,")
+    println("  -  for a right digit in the wrong place.")
+    println("Q gives up, ^C leaves.")
+}
+
+// One safe, up to TRIES tries.
+fn play(safe: *mut Safe, tally: *mut Tally) -> Nothing | Quit {
+    con::crlf()
+    set tally.games += 1
+    mut safe.new_code()
+    for try in 1..=TRIES {
+        print("Try ")
+        if try < 10 then put(c' ')
+        print(try, " ? ")
+        mut safe.get_line() orelse return
+        if safe.guess[0] == c'Q' {
+            print("\r\nYou walk away. The combination was ")
+            safe.reveal()
+            return
+        }
+        let s = safe.score()
+        print("    ")
+        if s.plus == 0 and s.minus == 0 then print("(nothing)")
+        for _ in 0..s.plus { put(c'+') }
+        for _ in 0..s.minus { put(c'-') }
+        con::crlf()
+        if s.plus == DIGITS {
+            set tally.wins += 1
+            if try == 1 {
+                println("*CLICK* Open on the first try. Lucky!")
+            } else {
+                println("*CLICK* The door swings open, in ", try, " tries.")
+            }
+            return
+        }
+    }
+    print("ALARM! The combination was ")
+    safe.reveal()
+}
+
+fn reveal(safe: *Safe) {
+    for d in safe.code { put(d) }
+    put(c'.')
+    con::crlf()
+}
+
+// "Another safe (Y/N)?": true for Y, false for N. Other keys ring the bell.
+fn ask_more(safe: *mut Safe) -> bool | Quit {
+    loop {
+        let key = mut safe.get_key()
+        if key == CTRL_C then return Quit
+        let up = key & 0xDF                         // upper case
+        if up == c'Y' or up == c'N' {
+            put(up)
+            con::crlf()
+            return up == c'Y'
+        }
+        put(BEL)
+    }
+}
+
+// Read a try into safe.guess: 4 different digits, or Q alone. Only such
+// keys are echoed (others ring the bell); BS or DEL erases, CR ends a full
+// try, ^C leaves.
+fn get_line(safe: *mut Safe) -> Nothing | Quit {
+    set safe.count = 0
+    loop {
+        let mut key = mut safe.get_key()
+        if key == {
+            CTRL_C  => return Quit
+            CR      => {
+                if safe.count == DIGITS or (safe.count == 1 and safe.guess[0] == c'Q') then return
+                put(BEL)
+            }
+            BS, DEL => {
+                if safe.count == 0 {
+                    put(BEL)
+                } else {
+                    set safe.count -= 1
+                    put(BS); put(c' '); put(BS)
+                }
+            }
+            else    => {
+                if key >= c'a' then set key &= 0xDF     // upper case
+                if safe.accepts(key) {
+                    set safe.guess[safe.count] = key
+                    put(key)
+                    set safe.count += 1
+                } else {
+                    put(BEL)
+                }
+            }
+        }
+    }
+}
+
+// Can key go at safe.guess[safe.count]?
+fn accepts(safe: *Safe, key: u8) -> bool {
+    if key == c'Q' then return safe.count == 0      // Q: only as the first key
+    if key < c'0' or key > c'9' then return false
+    if safe.count == 0 then return true
+    if safe.count == DIGITS or safe.guess[0] == c'Q' then return false
+    return not contains(safe.guess.slice(0, safe.count), key)   // not there yet
+}
+
+// Wait for a key, without echo. Without a seed from the command tail, each
+// poll stirs the generator.
+fn get_key(safe: *mut Safe) -> u8 {
+    loop {
+        if safe.stir {
+            let _ = mut safe.rand()
+        }
+        if let key = con::key() then return key
+    }
+}
+
+// plus: the digits of the guess at their place in the code; minus: the
+// digits of the guess elsewhere in the code.
+fn score(safe: *Safe) -> Score {
+    let mut s = Score(plus = 0, minus = 0)
+    for i, g in safe.guess {
+        for j, c in safe.code {
+            if g == c {
+                if i == j then set s.plus += 1 else set s.minus += 1
+            }
+        }
+    }
+    return s
+}
+
+// A new combination of 4 different digits (ASCII) in safe.code.
+fn new_code(safe: *mut Safe) {
+    let mut count: u8 = 0
+    while count < DIGITS {
+        let r = mut safe.rand()
+        let digit = r & 0x0F
+        if digit >= 10 then continue
+        let ch = c'0' | digit
+        if contains(safe.code.slice(0, count), ch) then continue
+        set safe.code[count] = ch
+        set count += 1
+    }
+}
+
+// The next state of the xorshift generator (7, 9, 8); returns the low
+// byte EOR the high byte of the new state.
+fn rand(safe: *mut Safe) -> u8 {
+    let mut x = safe.seed
+    set x ^= x << 7
+    set x ^= x >> 9
+    set x ^= x << 8
+    set safe.seed = x
+    return #cast(u8, x) ^ #cast(u8, x >> 8)
+}

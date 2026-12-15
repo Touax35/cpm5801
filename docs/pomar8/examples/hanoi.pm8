@@ -1,0 +1,39 @@
+// HANOI.PM8: the towers of Hanoi. "HANOI" moves 3 disks, "HANOI n"
+// moves n disks (1 to 9). Shows: a #recursive function, an error type,
+// main that can fail, the command tail, named arguments.
+
+import os
+
+let MAX_DISKS: u8 = 9
+
+error BadCount
+
+fn main() -> Nothing | BadCount {
+    let n = disk_count(os::tail()) orelse return    // prints "error: BadCount"
+    let moves = hanoi(n, from = c'A', to = c'C', via = c'B')
+    println(moves, " moves.")
+}
+
+// The number of the command tail, or 3 if there is none.
+fn disk_count(tail: Str) -> u8 | BadCount {
+    let text = tail.trim()
+    if text.len() == 0 then return 3
+    let n = text.parse_u16() orelse { return BadCount }
+    if n < 1 or n > MAX_DISKS then return BadCount
+    return u8(n)
+}
+
+// Move n disks from the peg from to the peg to; via is the spare peg.
+// Returns the number of moves. Each active call keeps its frame (n, from,
+// to, via, before, after: 8 bytes) on the stack: 9 disks need 10 levels.
+#recursive fn hanoi(n: u8, from: u8, to: u8, via: u8) -> u16 {
+    if n == 0 then return 0
+    let before = hanoi(n - 1, from, via, to)
+    print("Disk ", n, ": ")
+    put(from)
+    print(" -> ")
+    put(to)
+    println()
+    let after = hanoi(n - 1, via, to, from)
+    return before + 1 + after
+}

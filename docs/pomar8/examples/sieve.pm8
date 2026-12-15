@@ -1,0 +1,44 @@
+// SIEVE.PM8: the primes below 2000, by the sieve of Eratosthenes.
+// "SIEVE". Shows: a large local array (in the static frame of main, not
+// on the stack), u16 loops, a multiplication and a division (runtime
+// calls), and a parameter with a default value.
+
+let LIMIT: u16 = 2000
+let PER_LINE: u8 = 10
+
+fn main() {
+    let mut composite = [LIMIT]bool(fill = false)
+    let mut p: u16 = 2
+    while p * p < LIMIT {
+        if not composite[p] {
+            let mut m = p * p
+            while m < LIMIT {
+                set composite[m] = true
+                set m += p
+            }
+        }
+        set p += 1
+    }
+
+    let mut count: u16 = 0
+    for n in 2..LIMIT {
+        if composite[n] then continue
+        print_right(n, width = 6)
+        set count += 1
+        if count % PER_LINE == 0 then println()
+    }
+    println()
+    println(count, " primes below ", LIMIT, ".")
+}
+
+// Write n on width characters, aligned on the right.
+fn print_right(n: u16, width: u8 = 5) {
+    let mut digits: u8 = 1
+    let mut rest = n
+    while rest >= 10 {
+        set rest /= 10
+        set digits += 1
+    }
+    for _ in digits..width { put(c' ') }
+    print(n)
+}
