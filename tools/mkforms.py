@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Lionel Tchernatinsky
 """mkforms.py LH5801.CSV ASM REF: write every form of every LH5801
 instruction, once for the ASM of CP/M-5801 (ASM, CR LF lines) and once
-for ASLH5801 (REF), so that the test asm can compare their codes. The
+for AS5801 (REF), so that the test asm can compare their codes. The
 values are 0x1234 (an address), 0x21 (a byte), +0x21 and -0x21 (raw
 branches); then branches to labels, both ways."""
 

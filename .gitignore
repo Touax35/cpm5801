@@ -4,3 +4,4 @@ punch.txt
 __pycache__/
 *.pyc
 reader.txt
+sail_smt_cache

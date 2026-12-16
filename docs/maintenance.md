@@ -10,8 +10,7 @@ This guide gives the procedures to change, build, test and debug CP/M-5801. Read
 | `os/` | The boot ROM, the CCP, the BDOS, the BIOS, the include files and `diskdefs` |
 | `utils/` | The utilities. Each `utils/NAME.asm` becomes `NAME.COM`. |
 | `test/` | The tests. See `test/README.md`. |
-| `tools/` | The build tools, and the submodule `aslh5801` |
-| `sail-lh5801/` | The submodule of the CPU model |
+| `tools/` | The build tools |
 | `docs/` | This documentation |
 | `build/` | All build output. `make clean` removes it. |
 
@@ -86,18 +85,18 @@ If a change of the code changes the output of a test, the test fails. Compare `t
 
 ## Change the instruction tables
 
-`utils/distab.inc` is generated. Do not edit it. Change `tools/mkdistab.py`, then run `make utils`. After a change of the script or of the instruction list, the Makefile makes the file again. The test `asm` compares all forms of ASM with ASLH5801. Run it after each change of the tables.
+`utils/distab.inc` is generated. Do not edit it. Change `tools/mkdistab.py`, then run `make utils`. After a change of the script or of the instruction list, the Makefile makes the file again. The test `asm` compares all forms of ASM with AS5801. Run it after each change of the tables.
 
-## Update the submodules
+## Update the sibling repositories
 
 ```bash
-git -C sail-lh5801 pull origin main
-git -C tools/aslh5801 pull origin main
+git -C ../sail5801 pull
+git -C ../as5801 pull
 make clean
 make test
 ```
 
-Commit the new submodule commits only after all tests pass. A change of the instruction list of ASLH5801 changes `utils/distab.inc`.
+`sail5801` and `as5801` are separate repositories: this one does not record their versions. Run the tests after each update. A change of the instruction list of AS5801 changes `utils/distab.inc`.
 
 ## Debug
 
@@ -122,7 +121,7 @@ These rules cause most bugs. The [programming guide](reference/programming.md#lh
 
 ## Rules for ASxxxx (the build assembler)
 
-ASLH5801 is ASxxxx with an LH5801 back end. These rules apply to it:
+AS5801 is ASxxxx with an LH5801 back end. These rules apply to it:
 
 - Macro names ignore case. So no macro can have the name of an instruction, for example `LDX`. The utilities use `ld_x` and `ld_y`.
 - In `.ascii`, a text with `"` needs another delimiter: `.ascii /say "hi"/`.

@@ -1,6 +1,0 @@
-[submodule "sail-lh5801"]
-	path = sail-lh5801
-	url = https://github.com/Touax35/sail-lh5801.git
-[submodule "tools/aslh5801"]
-	path = tools/aslh5801
-	url = https://github.com/Touax35/aslh5801.git

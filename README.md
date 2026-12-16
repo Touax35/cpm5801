@@ -5,7 +5,7 @@ CP/M 2.2 for the Sharp LH5801, the CPU of the Sharp PC-1500, on an emulated mach
 SPDX-License-Identifier: GPL-3.0-or-later
 Copyright (C) 2026 Lionel Tchernatinsky
 
-The CPU is the Sail model of [sail-lh5801](https://github.com/Touax35/sail-lh5801), a submodule of this repository (the strict LH5801 on the flat bus). The assembler is [ASLH5801](https://github.com/Touax35/aslh5801), the LH5801 port of ASxxxx 6, a submodule in `tools/aslh5801`. The machine around the CPU and the OS are here.
+The CPU is the Sail model in the sibling repository `sail5801` (the strict LH5801 on the flat bus). The assembler is `as5801`, the LH5801 port of ASxxxx 6, also a sibling repository. Both are expected next to this one (`../sail5801` and `../as5801`). The machine around the CPU and the OS are here.
 
 ## Documentation
 
@@ -16,17 +16,16 @@ The [documentation](docs/README.md) has an installation guide, a user guide, tut
 | Part | State |
 |---|---|
 | Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 floppy images and an 8 MB hard disk, boot ROM overlay |
-| Assembler | ASLH5801 (`aslh5801` and `aslink`), built by `make` from the submodule |
+| Assembler | AS5801 (`as5801` and `aslink`), built by `make` in `../as5801` |
 | Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
 | BIOS (`os/bios.asm`) | Works: the 17 CP/M 2.2 entries, 4 drives (A:, B:, D: floppies, C: hard disk), cold and warm boot. Tested without BDOS |
 | BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E100H-F2CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
 | CCP (`os/ccp.asm`) | Works: hand translation of the DRI CP/M 2.2 CCP, D800H-E089H. DIR, ERA, TYPE, SAVE, REN, USER, drive change, and LH5801 `.COM` programs with their command tail and FCBs |
-| Utilities (`utils/`) | LH5801 programs, put on `build/a.img` by `make run`/`make sysgen`: DUMP (from DRI's DUMP.ASM); STAT, PIP, SUBMIT, ED, DDT, ASM and LOAD (new, with the commands and output of their CP/M 2.2 versions). DDT has an LH5801 disassembler and ASM is a two-pass LH5801 assembler (NAME.ASM to NAME.HEX and NAME.PRN, the ASLH5801 syntax, ORG/EQU/DB/DW/DS/END); their tables are made by `tools/mkdistab.py` from the ASLH5801 instruction list. LOAD makes NAME.COM from NAME.HEX. CRACK is a game (`CRACK` or `CRACK seed`: find the 4-digit combination of a safe in 10 tries). TBASIC is Palo Alto Tiny BASIC 2.0 of Li-Chen Wang, translated from the 8080 source, with `BYE`, `SAVE` and `LOAD` ([docs/reference/tbasic.md](docs/reference/tbasic.md)) |
+| Utilities (`utils/`) | LH5801 programs, put on `build/a.img` by `make run`/`make sysgen`: DUMP (from DRI's DUMP.ASM); STAT, PIP, SUBMIT, ED, DDT, ASM and LOAD (new, with the commands and output of their CP/M 2.2 versions). DDT has an LH5801 disassembler and ASM is a two-pass LH5801 assembler (NAME.ASM to NAME.HEX and NAME.PRN, the AS5801 syntax, ORG/EQU/DB/DW/DS/END); their tables are made by `tools/mkdistab.py` from the AS5801 instruction list. LOAD makes NAME.COM from NAME.HEX. CRACK is a game (`CRACK` or `CRACK seed`: find the 4-digit combination of a safe in 10 tries). TBASIC is Palo Alto Tiny BASIC 2.0 of Li-Chen Wang, translated from the 8080 source, with `BYE`, `SAVE` and `LOAD` ([docs/reference/tbasic.md](docs/reference/tbasic.md)) |
 
 ## Build and test
 
 ```bash
-git submodule update --init
 make                 # build/cpm5801
 make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
@@ -34,7 +33,7 @@ make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build
 make sysgen          # put a new system on build/a.img, keeping its files
 ```
 
-Prerequisites: those of the sail-lh5801 core (Sail, z3, GMP, a C compiler). The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
+Prerequisites: those of `sail5801` (Sail, z3, GMP, a C compiler). The Makefile finds Sail through opam, or takes `SAIL=` and `SAIL_DIR=`.
 
 ## The machine
 
@@ -88,7 +87,7 @@ build/cpm5801 [--rom FILE] [--drive X=IMAGE] [--ro X=IMAGE]
 
 ## The assembler
 
-The sources use the ASxxxx syntax of ASLH5801 (see `tools/aslh5801/aslh5801/README.md`): `LDI A,#0x41`, `STA #(CON_DATA)` (ME1), `LDI XH,#>msg`, `BCH label`, `LOP .+2-label`. The tests are linked to Intel HEX with `aslink -i`, which the emulator loads with `--hex`.
+The sources use the ASxxxx syntax of AS5801 (see `../as5801/as5801/README.md`): `LDI A,#0x41`, `STA #(CON_DATA)` (ME1), `LDI XH,#>msg`, `BCH label`, `LOP .+2-label`. The tests are linked to Intel HEX with `aslink -i`, which the emulator loads with `--hex`.
 
 ```bash
 make build/hello.hex     # test/hello.asm -> build/hello.hex, .lst, .rst

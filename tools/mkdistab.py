@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lionel Tchernatinsky
 """mkdistab.py LH5801.CSV OUT.INC: make the disassembler tables of DDT
-from the instruction list of ASLH5801 (tools/aslh5801/aslh5801/
+from the instruction list of AS5801 (../as5801/as5801/
 lh5801.csv: mnemonic, operands, encoding).
 
 Tables (ASxxxx source):
@@ -21,7 +21,7 @@ Tables (ASxxxx source):
            those with more literal characters. as_n is their number.
            In these formats VEJ is one form, "%": the value is the
            opcode, and LOP is "$", a raw distance back as in
-           ASLH5801."""
+           AS5801."""
 
 import sys
 
@@ -75,7 +75,7 @@ def main():
         if mn == "VEJ":
             f = "%"                     # one form: the value is the opcode
         elif mn == "LOP":
-            f = "$"                     # ASLH5801: LOP .+2-label
+            f = "$"                     # AS5801: LOP .+2-label
         else:
             f = fmt_of(mn, ops)
         fd = enc[0] == "FD"

@@ -1,6 +1,7 @@
 # HELLO.ASM, ERRS.ASM and FORMS.ASM for ASM.
 set -e
 r=$(cd "$(dirname "$0")/.." && pwd)
+ASX=${ASX:-$r/../as5801}
 printf '%s\r\n' \
   '; HELLO: a program for ASM and LOAD' \
   'BDOS    EQU     0005H' \
@@ -44,7 +45,7 @@ printf '%s\r\n' \
   'far:    DB      1,2,3,4,5' \
   '        END' > errs.asm
 printf '\032' >> errs.asm
-python3 $r/tools/mkforms.py $r/tools/aslh5801/aslh5801/lh5801.csv \
+python3 $r/tools/mkforms.py $ASX/as5801/lh5801.csv \
   forms.asm formsref.asm
 for f in hello errs forms; do
   cpmcp -f cpm5801 $1.img $f.asm 0:$f.asm

@@ -4,13 +4,15 @@
 # Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 #
 
-# CP/M-5801: the CP/M machine around the sail-lh5801 model, and its OS.
+# CP/M-5801: the CP/M machine around the sail5801 model, and its OS.
 #
-# The CPU is the flat-bus model of the sail-lh5801 submodule (strict LH5801,
-# the same model as uCsim and the sail-lh5801 tests). This Makefile compiles
-# it with Sail, then links the machine (host/) around it.
+# The CPU is the flat-bus model of the sibling repository sail5801 (strict
+# LH5801, the same model as uCsim and the sail5801 tests). This Makefile
+# compiles it with Sail, then links the machine (host/) around it.
+# The repositories are side by side: ../sail5801 and ../as5801. Give M= or
+# ASX= to use others.
 
-M := sail-lh5801
+M ?= $(abspath ../sail5801)
 include $(M)/model.mk
 
 SAIL_DIR ?= $(shell opam var sail:share 2>/dev/null)
@@ -28,19 +30,22 @@ CFLAGS ?= -O2
 B := build
 EMU := $(B)/cpm5801
 
-# The assembler and linker: ASxxxx 6 with the LH5801 port (submodule
-# tools/aslh5801), built in place by its own makefile.
-ASX := tools/aslh5801
+# The assembler and linker: ASxxxx 6 with the LH5801 port (the sibling
+# repository as5801), built in place by its own makefile. The scripts of
+# test/ read ASX from the environment.
+ASX ?= $(abspath ../as5801)
+export ASX
 ASX_EXE := $(ASX)/asxmak/linux/exe
-AS := $(ASX_EXE)/aslh5801
+AS := $(ASX_EXE)/as5801
 LINK := $(ASX_EXE)/aslink
+ASX_CSV := $(ASX)/as5801/lh5801.csv
 
 INCLUDES := $(GMP_CFLAGS) -I$(SAIL_DIR)/lib -I$(M)/src/c -I$(M)/src/ucsim -Ihost -I$(B)/model
 MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cpu_mem.c
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all os utils test sysgen run clean help
+.PHONY: all os utils test sysgen run clean help rtl-sim
 
 all: $(EMU)
 
@@ -52,11 +57,11 @@ help:
 	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
 	@echo "make clean      remove $(B)/"
-	@echo "Variables: SAIL, SAIL_DIR (default: from opam), CC, CFLAGS"
+	@echo "Variables: SAIL, SAIL_DIR (default: from opam), M (../sail5801), ASX (../as5801), CC, CFLAGS"
 
 define check_sail
 	@test -x "$(SAIL)" || { echo "Error: Sail compiler not found. Run: opam install sail, or pass SAIL= and SAIL_DIR="; exit 1; }
-	@test -d "$(M)/src/sail" || { echo "Error: the sail-lh5801 submodule is empty. Run: git submodule update --init"; exit 1; }
+	@test -d "$(M)/src/sail" || { echo "Error: the sail5801 repository is not at $(M). Clone it there, or pass M="; exit 1; }
 endef
 
 $(B)/model/cpu_sail.c: $(SAIL_SOURCES) $(M)/model.mk
@@ -73,9 +78,9 @@ $(EMU): $(B)/model/cpu_sail.c $(HOST_C) $(HOST_H) $(MODEL_C)
 		$(SAIL_LIB_SRC) $(GMP_LIBS) -o $@
 
 $(AS) $(LINK):
-	@test -d "$(ASX)/aslh5801" || { echo "Error: the aslh5801 submodule is empty. Run: git submodule update --init"; exit 1; }
-	@echo "MAKE  aslh5801 aslink"
-	@$(MAKE) --no-print-directory -C $(ASX)/asxmak/linux/build aslh5801 aslink > /dev/null
+	@test -d "$(ASX)/as5801" || { echo "Error: the as5801 repository is not at $(ASX). Clone it there, or pass ASX="; exit 1; }
+	@echo "MAKE  as5801 aslink"
+	@$(MAKE) --no-print-directory -C $(ASX)/asxmak/linux/build as5801 aslink > /dev/null
 
 # DIR/NAME.asm -> $(B)/DIR/NAME.hex (Intel HEX), with the listing
 # NAME.lst and the linked listing NAME.rst. Each source is assembled in
@@ -103,9 +108,9 @@ $(B)/utils/%.hex: utils/%.asm $(INCS) $(wildcard utils/*.inc) $(AS) $(LINK)
 $(B)/utils/%.com: $(B)/utils/%.hex tools/hex2com.py
 	python3 tools/hex2com.py $< $@
 
-# The disassembler tables of DDT, from the instruction list of ASLH5801
-utils/distab.inc: tools/mkdistab.py tools/aslh5801/aslh5801/lh5801.csv
-	python3 tools/mkdistab.py tools/aslh5801/aslh5801/lh5801.csv $@
+# The disassembler tables of DDT, from the instruction list of AS5801
+utils/distab.inc: tools/mkdistab.py $(ASX_CSV)
+	python3 tools/mkdistab.py $(ASX_CSV) $@
 
 # The utilities: utils/NAME.asm -> build/utils/NAME.com
 UTILS := $(basename $(notdir $(wildcard utils/*.asm)))
@@ -123,6 +128,10 @@ os: $(OS_HEX)
 # A test is a test/NAME.asm with an expected test/NAME.out; the other
 # .asm files are helpers, such as the CCP stub.
 TESTS := $(basename $(notdir $(wildcard test/*.out)))
+
+# RTL simulation of the board (machine/): needs GHDL, ../cpu5801 and ../pc1500
+rtl-sim:
+	@machine/tools/cpm5801_sim.sh
 
 test: $(EMU) $(OS_HEX) $(UTILS_COM) $(B)/test/ccpstub.hex \
 	$(foreach t,$(TESTS),$(if $(wildcard test/$(t).asm),$(B)/test/$(t).hex))

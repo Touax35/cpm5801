@@ -3,7 +3,7 @@
 ;
 ; ASM: the LH5801 assembler of CP/M-5801. A new two-pass assembler in
 ; the manner of the CP/M 2.2 ASM, for the LH5801 instructions written
-; as ASLH5801 writes them (its forms come from tools/aslh5801).
+; as AS5801 writes them (its forms come from ../as5801).
 ;
 ; "ASM NAME" reads NAME.ASM and writes NAME.HEX (Intel HEX) and
 ; NAME.PRN (the listing). "ASM NAME.shp" chooses the drives as in

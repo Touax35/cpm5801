@@ -4,7 +4,7 @@ CP/M-5801 runs on an emulated machine, `build/cpm5801`. The machine has an LH580
 
 ## The CPU
 
-The CPU is the Sail model of the `sail-lh5801` project, a submodule of this repository. Sail is a language for the definition of instruction sets. The build compiles the model to C. The model is the strict LH5801 of the Sharp manual, on a flat bus. It has no PC-1500 hardware.
+The CPU is the Sail model in the `sail5801` repository, next to this one. Sail is a language for the definition of instruction sets. The build compiles the model to C. The model is the strict LH5801 of the Sharp manual, on a flat bus. It has no PC-1500 hardware.
 
 ## Memory
 

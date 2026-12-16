@@ -1,5 +1,5 @@
 # Put HELLO.TXT on a blank B: with cpmtools.
 set -e
-head -c 256256 /dev/zero | tr '\0' '\345' > $1-b.img
+python3 "$(dirname "$0")/../tools/blankimg.py" 256256 $1-b.img
 printf 'Written by cpmtools,\r\nread by the BDOS.\r\n\032' > hello.txt
 cpmcp -f cpm5801 $1-b.img hello.txt 0:hello.txt

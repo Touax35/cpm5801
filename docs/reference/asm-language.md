@@ -2,7 +2,7 @@
 
 This page gives the source language of ASM, the assembler that runs on CP/M-5801. The [utility reference](utilities.md#asm) tells you how to start ASM.
 
-The language follows ASLH5801, the LH5801 assembler of the build. The instructions have the same syntax. The directives also accept the names of the CP/M 2.2 ASM (`ORG`, `EQU`, `DB`, `DW`, `DS`, `END`). An ASM source that uses only the common parts gives the same code with both assemblers. The test `asm` makes sure that this is true for all instruction forms.
+The language follows AS5801, the LH5801 assembler of the build. The instructions have the same syntax. The directives also accept the names of the CP/M 2.2 ASM (`ORG`, `EQU`, `DB`, `DW`, `DS`, `END`). An ASM source that uses only the common parts gives the same code with both assemblers. The test `asm` makes sure that this is true for all instruction forms.
 
 ## Lines
 
@@ -61,7 +61,7 @@ The unary operators apply to the next number only. `>msg+1` is `(>msg)+1`. To ge
 
 ## Directives
 
-A directive can start with a dot, as in ASLH5801: `.org` is the same as `ORG`.
+A directive can start with a dot, as in AS5801: `.org` is the same as `ORG`.
 
 | Directive | Action |
 |---|---|
@@ -73,7 +73,7 @@ A directive can start with a dot, as in ASLH5801: `.org` is the same as `ORG`.
 | `ASCII /text/` | Puts the text. The first character after `ASCII` is the delimiter. |
 | `END` | Ends the source. ASM ignores the lines after `END`. |
 | `BYTE`, `WORD`, `BLKB` | The same as `DB`, `DW`, `DS` |
-| `AREA`, `TITLE`, `MODULE`, `SBTTL` | Ignored, for sources from ASLH5801 |
+| `AREA`, `TITLE`, `MODULE`, `SBTTL` | Ignored, for sources from AS5801 |
 
 In `DB`, a text is in single or double quotes: `'Hello'` or `"Hello"`. For a single quote, ASM looks at the character after the closing quote. If it is a comma or the end of the line, the quotes contain a text. In other cases, `'c` is a character value: `DB 'A+1` gives 42H.
 
@@ -81,7 +81,7 @@ In `DB`, a text is in single or double quotes: `'Hello'` or `"Hello"`. For a sin
 
 ## Instructions
 
-The operands follow the syntax of the Sharp manual and of ASLH5801:
+The operands follow the syntax of the Sharp manual and of AS5801:
 
 | Operand | Meaning |
 |---|---|
@@ -95,7 +95,7 @@ The operands follow the syntax of the Sharp manual and of ASLH5801:
 
 Branches (`BCH`, `BZS`, and the others) use a 1-byte distance. Give a label, and ASM selects the forward or the backward form. The target must be within 255 bytes. You can also give a raw distance: `BCH +5` or `BCH -5`.
 
-`LOP` takes the raw distance back, as in ASLH5801. Write `LOP .+2-label` to loop back to `label`.
+`LOP` takes the raw distance back, as in AS5801. Write `LOP .+2-label` to loop back to `label`.
 
 `VEJ` takes its vector, an even number from C0H to F6H: `VEJ 0C0H`.
 
@@ -211,14 +211,14 @@ ASM gives each line with an error a letter. The letter is in column 1 of the lis
 | `P` | Phase: a label has a different address in the second pass. A forward `EQU` in an `ORG` or a `DS` usually causes it. |
 | `R` | Range: the branch target is more than 255 bytes away |
 
-## Differences from ASLH5801
+## Differences from AS5801
 
-| Feature | ASLH5801 | ASM |
+| Feature | AS5801 | ASM |
 |---|---|---|
 | Macros, `.include`, conditional assembly | Yes | No |
 | Areas and relocation, the linker | Yes | No: one absolute program |
 | Symbols | Case-sensitive, long | Case-insensitive, 13 characters |
-| `EQU`, `DB`, `DW`, `DS` | No (`=`, `.db`, `.dw`, `.ds`) | Yes, and the ASLH5801 names too |
+| `EQU`, `DB`, `DW`, `DS` | No (`=`, `.db`, `.dw`, `.ds`) | Yes, and the AS5801 names too |
 | Numbers with `H` | No | Yes |
 | Text in `DB` | No (`.ascii`) | Yes |
 | The V register (`.lh5801v`) | Yes | No |

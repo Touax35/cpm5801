@@ -1,3 +1,0 @@
-(sym_lib_table
-  (lib (name "pc1500")(type "KiCad")(uri "${KIPRJMOD}/pc1500.kicad_sym")(options "")(descr "Sharp PC-1500"))
-)

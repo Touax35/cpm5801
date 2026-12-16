@@ -6,9 +6,9 @@ This page explains how CP/M-5801 works inside. It is for readers who change the 
 
 | Part | Source | Built to |
 |---|---|---|
-| CPU model | `sail-lh5801/` (submodule) | `build/model/cpu_sail.c` |
+| CPU model | `../sail5801/` (sibling repository) | `build/model/cpu_sail.c` |
 | Machine (emulator) | `host/cpm_machine.c`, `host/cpm_io.h` | `build/cpm5801` |
-| Assembler for the build | `tools/aslh5801/` (submodule) | `tools/aslh5801/asxmak/linux/exe/aslh5801` and `aslink` |
+| Assembler for the build | `../as5801/` (sibling repository) | `../as5801/asxmak/linux/exe/as5801` and `aslink` |
 | Boot ROM | `os/boot.asm` | `build/os/boot.hex` |
 | CCP | `os/ccp.asm` | `build/os/ccp.hex` |
 | BDOS | `os/bdos.asm` | `build/os/bdos.hex` |
@@ -96,7 +96,7 @@ The CCP is the CCP of CP/M 2.2, with these changes:
 
 ### Build
 
-The Makefile compiles the Sail sources of `sail-lh5801` to C with `sail -c`. It then compiles that C file, the C run-time of Sail, the memory interface of `sail-lh5801`, and `host/cpm_machine.c` to one program.
+The Makefile compiles the Sail sources of `sail5801` to C with `sail -c`. It then compiles that C file, the C run-time of Sail, the memory interface of `sail5801`, and `host/cpm_machine.c` to one program.
 
 ### Main loop
 
@@ -135,7 +135,7 @@ DDT changes the jump at 0005H to go to a jump in its body. The body jumps to the
 
 A breakpoint is the instruction `VEJ F6` (one byte). DDT puts the address of its breakpoint routine in the vector at FFF6H. The routine saves the registers, puts back the original bytes, and shows the prompt. `G` without a breakpoint returns to the program with `RTI`.
 
-The disassembler uses tables in `utils/distab.inc`. `tools/mkdistab.py` makes these tables from the instruction list of ASLH5801, `tools/aslh5801/aslh5801/lh5801.csv`. Each opcode, without and with the prefix FDH, has a mnemonic number and a format. A format is a string. In the string, `@` is a 16-bit address, `$` is a byte, `>` and `<` are branches, and `%` is the opcode itself.
+The disassembler uses tables in `utils/distab.inc`. `tools/mkdistab.py` makes these tables from the instruction list of AS5801, `../as5801/as5801/lh5801.csv`. Each opcode, without and with the prefix FDH, has a mnemonic number and a format. A format is a string. In the string, `@` is a 16-bit address, `$` is a byte, `>` and `<` are branches, and `%` is the opcode itself.
 
 ### ASM
 
@@ -147,7 +147,7 @@ The instructions come from the table `as_tab` in `utils/distab.inc`. `mkdistab.p
 
 A branch has a forward form and a backward form. ASM computes the distance and selects the form. In the first pass, an undefined target gets the backward form. Both forms have 2 bytes, so the addresses do not change.
 
-The test `asm` makes `FORMS.ASM` with `tools/mkforms.py`. It contains every form of every instruction. The test assembles it with ASM on CP/M-5801 and with ASLH5801 on the host, and compares the bytes.
+The test `asm` makes `FORMS.ASM` with `tools/mkforms.py`. It contains every form of every instruction. The test assembles it with ASM on CP/M-5801 and with AS5801 on the host, and compares the bytes.
 
 ### LOAD
 

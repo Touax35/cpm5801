@@ -5,7 +5,7 @@ This guide tells you how to write a program for CP/M-5801. A program is LH5801 c
 You can assemble a program in two ways:
 
 - On CP/M-5801, with [ASM](asm-language.md) and LOAD.
-- On your computer, with ASLH5801 and `tools/hex2com.py`. The [maintenance guide](../maintenance.md#add-a-utility) tells you how.
+- On your computer, with AS5801 and `tools/hex2com.py`. The [maintenance guide](../maintenance.md#add-a-utility) tells you how.
 
 The [example programs](../examples/README.md) show the interface in complete programs.
 

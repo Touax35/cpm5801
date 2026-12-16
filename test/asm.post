@@ -1,10 +1,11 @@
-# FORMS.HEX of ASM must hold the code ASLH5801 makes of formsref.asm.
+# FORMS.HEX of ASM must hold the code AS5801 makes of formsref.asm.
 set -e
 r=$(cd "$(dirname "$0")/.." && pwd)
+ASX=${ASX:-$r/../as5801}
 rm -f forms.hex formsref.hex formsref.rel formsref.hlr
 cpmcp -f cpm5801 $1.img 0:forms.hex forms.hex
-$r/tools/aslh5801/asxmak/linux/exe/aslh5801 -o formsref.asm
-$r/tools/aslh5801/asxmak/linux/exe/aslink -n -i formsref formsref.rel \
+$ASX/asxmak/linux/exe/as5801 -o formsref.asm
+$ASX/asxmak/linux/exe/aslink -n -i formsref formsref.rel \
   > /dev/null
 python3 - forms.hex formsref.hex <<'PY'
 import sys

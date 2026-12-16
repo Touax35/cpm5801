@@ -5,7 +5,7 @@ This page defines the terms of CP/M and of the LH5801 that the documentation use
 | Term | Meaning |
 |---|---|
 | afn | An ambiguous file name: a file name with the wildcards `?` or `*` |
-| ASLH5801 | The LH5801 version of the ASxxxx assembler. The build uses it on your computer. |
+| AS5801 | The LH5801 version of the ASxxxx assembler. The build uses it on your computer. |
 | BDOS | Basic disk operating system. The part of CP/M that gives the system functions to programs. |
 | BIOS | Basic input/output system. The part of CP/M that controls the hardware. |
 | Block | The unit of disk space: 1 KB on a floppy disk, 4 KB on the hard disk |

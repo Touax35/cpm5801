@@ -8,33 +8,28 @@ The build runs on Linux and on macOS. You need these programs:
 
 | Program | Used for | Debian or Ubuntu | macOS (Homebrew) |
 |---|---|---|---|
-| git | Getting the source and its submodules | `apt-get install git` | Comes with the Xcode tools |
+| git | Getting the source | `apt-get install git` | Comes with the Xcode tools |
 | GNU make and a C compiler | Building the emulator and the assembler | `apt-get install build-essential` | `xcode-select --install` |
 | Python 3 | The small build tools in `tools/` | `apt-get install python3` | `brew install python` |
 | GMP | The run-time library of the CPU model | `apt-get install libgmp-dev` | `brew install gmp` |
 | opam, Sail and z3 | Compiling the CPU model from Sail to C | `apt-get install opam z3`, then `opam install sail` | `brew install opam z3`, then `opam install sail` |
 | cpmtools | Putting files on disk images from your computer | `apt-get install cpmtools` | `brew install cpmtools` |
 
-Sail is the language of the CPU model. The model comes from the `sail-lh5801` project. Its file `sail-lh5801/PREREQUISITES.md` gives the tested versions.
+Sail is the language of the CPU model. The model comes from the `sail5801` repository. Its file `PREREQUISITES.md` gives the tested versions.
 
 cpmtools is optional, but most tests and `make run` need it. Without cpmtools, the system disk has no utilities, and `make test` skips the tests that use disk files.
 
 ## Get the source
 
-1. Clone the repository with its submodules:
+Put the three repositories side by side in one directory:
 
-   ```bash
-   git clone --recursive https://github.com/Touax35/cpm5801.git
-   cd cpm5801
-   ```
+```
+cpm5801/    this repository
+sail5801/   the CPU model (Sail)
+as5801/     the AS5801 assembler (ASxxxx with the LH5801 port)
+```
 
-2. If you cloned without `--recursive`, get the submodules now:
-
-   ```bash
-   git submodule update --init
-   ```
-
-The two submodules are `sail-lh5801` (the CPU model) and `tools/aslh5801` (the ASLH5801 assembler).
+The Makefile looks for `../sail5801` and `../as5801`. To use other places, give `M=` and `ASX=` to make.
 
 ## Build
 
@@ -99,7 +94,7 @@ This command writes the new system to the system tracks and copies the utilities
 | Problem | Cause and fix |
 |---|---|
 | `Error: Sail compiler not found` | make cannot find Sail. Install it with opam, or give `SAIL=` and `SAIL_DIR=` to make. |
-| `Error: the sail-lh5801 submodule is empty` | The submodules are missing. Run `git submodule update --init`. |
+| `Error: the sail5801 repository is not at ...` or `the as5801 repository is not at ...` | A sibling repository is missing. Clone it next to this one, or give `M=` or `ASX=` to make. |
 | `cpmtools not found: no utilities on a.img` | cpmtools is not installed. Install it, then run `make sysgen`. |
 | `cpm5801: illegal opcode at PC=...` | A program jumped to bytes that are not LH5801 code. The emulator stops. Start it again with `make run`. |
 
