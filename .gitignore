@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 reader.txt
 sail_smt_cache
+.DS_Store
