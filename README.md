@@ -15,6 +15,7 @@ The [documentation](docs/README.md) has an installation guide, a user guide, tut
 
 | Part | State |
 |---|---|
+| Board (`machine/`) | Design package for a real board: KiCad schematic rev 0.2 (ERC clean), VHDL RTL that boots in simulation (`make rtl-sim`), boot ROM, SD card model, design documents. No PCB layout and no BIOS for the board yet. See [machine/README.md](machine/README.md) |
 | Machine (`host/`) | Works: 64 KB RAM, I/O registers in ME1, console, IBM 3740 floppy images and an 8 MB hard disk, boot ROM overlay |
 | Assembler | AS5801 (`as5801` and `aslink`), built by `make` in `../as5801` |
 | Boot ROM (`os/boot.asm`) | Works: loads the 3 system tracks of A: and starts the BIOS |
@@ -29,6 +30,7 @@ The [documentation](docs/README.md) has an installation guide, a user guide, tut
 make                 # build/cpm5801
 make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
+make rtl-sim         # simulate the board in VHDL (machine/), needs GHDL, ../cpu5801, ../pc1500
 make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build/c.img
 make sysgen          # put a new system on build/a.img, keeping its files
 ```

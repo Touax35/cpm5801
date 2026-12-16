@@ -12,6 +12,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
 | Write programs in BASIC | [Tutorial 5](tutorials/05-tiny-basic.md) and the [Tiny BASIC reference](reference/tbasic.md) |
 | Know the hardware and the emulator | [Machine reference](reference/machine.md) |
 | Understand the design | [Internals](internals.md) |
+| Build the real board | [machine/README.md](../machine/README.md) |
 | Change, test or extend the system | [Maintenance guide](maintenance.md) |
 | Find the meaning of a term | [Glossary](glossary.md) |
 
