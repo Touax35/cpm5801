@@ -2,7 +2,7 @@
 -- Copyright (C) 2026 Lionel Tchernatinsky
 --
 -- bootrom: the 2 KB boot ROM (U4, AT28C64B; A11 and A12 are tied low). Registered read, one clk after
--- A, like components/rtl/SC618128F.vhd. The contents are in bootrom_pkg, made by tools/mkbootrom.py
+-- A, like components/rtl/SC613128F.vhd. The contents are in bootrom_pkg, made by tools/mkbootrom.py
 -- from the assembled boot ROM (address F800H becomes word 0).
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
