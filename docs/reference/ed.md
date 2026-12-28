@@ -77,7 +77,7 @@ In the table, n is a number. Without n, the value is 1. `#` is 65535. `-n` goes 
 | `nC` | Moves the pointer n characters |
 | `nL` | Moves the pointer n lines. `0L` moves to the start of the line. |
 | `nT` | Types n lines. `0T` types from the start of the line to the pointer. |
-| `nP` | Types n pages of 23 lines and moves the pointer |
+| `nP` | n times: moves the pointer 23 lines forward and types 23 lines. `0P` types 23 lines without a move. |
 | `I`, `Itext^Z` | Inserts lines until Ctrl-Z, or inserts the text |
 | `nD` | Deletes n characters |
 | `nK` | Deletes n lines |

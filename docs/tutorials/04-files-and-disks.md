@@ -9,13 +9,15 @@ PIP copies files. The destination comes first, then `=`, then the source. A dest
 ```
 A>PIP B:=HI.*
 COPYING -
-HI.ASM
-HI.PRN
+HI.BAK
 HI.HEX
+HI.PRN
 HI.COM
+HI.ASM
 
 A>DIR B:
-B: HI       ASM : HI       PRN : HI       HEX : HI       COM
+B: HI       BAK : HI       HEX : HI       PRN : HI       COM
+B: HI       ASM
 ```
 
 STAT shows the sizes on B::
@@ -24,10 +26,11 @@ STAT shows the sizes on B::
 A>STAT B:*.*
  Recs  Bytes  Ext Acc
     2     1k    1 R/W B:HI.ASM
+    2     1k    1 R/W B:HI.BAK
     1     1k    1 R/W B:HI.COM
     1     1k    1 R/W B:HI.HEX
     3     1k    1 R/W B:HI.PRN
-Bytes Remaining On B: 234k
+Bytes Remaining On B: 233k
 ```
 
 ## Copy a file with a new name
@@ -140,7 +143,7 @@ cp os/diskdefs build/
 cd build
 cpmls -f cpm5801 b.img
 cpmcp -f cpm5801 b.img 0:hi.asm hi.asm
-cpmcp -f cpm5801-hd c.img hi.asm 0:hi2.asm
+cpmcp -T raw -f cpm5801-hd c.img hi.asm 0:hi2.asm
 ```
 
 The floppy disks use the format `cpm5801`. The hard disk uses the format `cpm5801-hd`. `0:` is user area 0.

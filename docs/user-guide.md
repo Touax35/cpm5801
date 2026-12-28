@@ -165,8 +165,10 @@ cd build
 cpmls -f cpm5801 a.img                    # the files on A:
 cpmcp -f cpm5801 a.img notes.txt 0:notes.txt  # to A:, user area 0
 cpmcp -f cpm5801 a.img 0:hello.prn .      # copy HELLO.PRN from A:
-cpmls -f cpm5801-hd c.img                 # the hard disk C: has its own format
+cpmls -T raw -f cpm5801-hd c.img          # the hard disk C: has its own format
 ```
+
+For `c.img`, always give `-T raw`. Without it, cpmtools cannot open a new hard disk image.
 
 Text files for CP/M end their lines with CR LF (carriage return and line feed). If the last 128-byte record is not full, the text ends with Ctrl-Z (1AH). Many files from Linux or macOS end their lines with LF only. TYPE and ED expect CR LF. `cpmcp -t` changes the line ends and adds the Ctrl-Z when it copies a text file to a disk.
 

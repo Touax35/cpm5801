@@ -74,7 +74,7 @@ cpmcp -f cpm5801 a.img NOTES.TXT 0:notes.txt
 cpmcp -f cpm5801 a.img 0:notes.txt NOTES.TXT
 ```
 
-The first `cpmcp` command copies a file from the host to user area 0 of the disk. The second one copies it back. For the hard disk image `c.img`, use `-f cpm5801-hd`.
+The first `cpmcp` command copies a file from the host to user area 0 of the disk. The second one copies it back. For the hard disk image `c.img`, use `-T raw -f cpm5801-hd`. Without `-T raw`, cpmtools cannot open a new hard disk image.
 
 A text file of CP/M ends each line with a carriage return and a line feed. Change the line ends of a file from Linux or macOS before you copy it:
 

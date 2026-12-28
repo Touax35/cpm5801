@@ -131,7 +131,7 @@ In the commands, n is a number. If you do not give n, it is 1. `#` is 65535, whi
 | `nL` | Moves the pointer n lines. `0L` moves to the start of the line. |
 | `nK` | Kills (deletes) n lines |
 | `nT` | Types n lines. `0T` types from the start of the line to the pointer. |
-| `nP` | Types n pages of 23 lines from the pointer, and moves the pointer there |
+| `nP` | n times: moves the pointer 23 lines forward and types 23 lines. `0P` types 23 lines without a move. |
 | `I` | Inserts lines until Ctrl-Z. `Itext^Z` inserts the text on the command line. |
 | `nFtext` | Finds the text n times. The text ends at Ctrl-Z or at the end of the line. |
 | `nSold^Znew` | Substitutes new for old n times |

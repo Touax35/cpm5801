@@ -28,7 +28,7 @@ Type `DIR`:
 A>DIR
 A: ASM      COM : CRACK    COM : DDT      COM : DUMP     COM
 A: ED       COM : LOAD     COM : PIP      COM : STAT     COM
-A: SUBMIT   COM
+A: SUBMIT   COM : TBASIC   COM
 ```
 
 Each name is a program (type `COM`). The order is the order of the directory on the disk.
@@ -46,7 +46,7 @@ STAT is a program. It shows the free space on the drives that CP/M used since th
 
 ```
 A>STAT
-A: R/W, Space: 209k
+A: R/W, Space: 205k
 ```
 
 `R/W` tells you that CP/M can write to the drive. The utilities use 29 KB of the 238 KB of the disk.
@@ -65,7 +65,8 @@ A>STAT *.COM
    18     3k    1 R/W A:PIP.COM
    26     4k    1 R/W A:STAT.COM
    10     2k    1 R/W A:SUBMIT.COM
-Bytes Remaining On A: 209k
+   30     4k    1 R/W A:TBASIC.COM
+Bytes Remaining On A: 205k
 ```
 
 `Recs` is the size in records of 128 bytes. `Bytes` is the space on the disk. The disk gives space in blocks of 1 KB.

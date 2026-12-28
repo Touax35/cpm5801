@@ -161,12 +161,14 @@ Writes the DMA buffer to the record with the number in r0 to r2. The BDOS create
 | A | Meaning |
 |---|---|
 | 0 | No error |
-| 1 | The record was never written (read) |
+| 1 | The block of the record was never written (read) |
 | 2 | The disk is full (write) |
 | 3 | The BDOS cannot close the current extent |
 | 4 | The extent was never written (read) |
 | 5 | The directory is full (write) |
 | 6 | The record number is above the range: r2 is not 0 |
+
+The BDOS knows which blocks a file has, not which records. A record that was never written, in a block that the file has, gives 0 and the old contents of the disk.
 
 ### Function 35: file size
 

@@ -50,7 +50,7 @@ static uint8_t dsk_status;
 static FILE *lst_file, *pun_file, *rdr_file;
 static int rdr_tried;
 
-static int exit_request = -1;
+static volatile sig_atomic_t exit_request = -1;
 static int trace;
 
 /* ------------------------------------------------------------ console */
@@ -66,6 +66,13 @@ static void console_restore(void)
     tcsetattr(STDIN_FILENO, TCSANOW, &saved_tio);
 }
 
+/* ^\ : end the run loop, so that the terminal is restored. */
+static void console_quit(int sig)
+{
+  (void)sig;
+  exit_request = 0;
+}
+
 static void console_init(void)
 {
   struct termios t;
@@ -78,14 +85,18 @@ static void console_init(void)
   atexit(console_restore);
   t = saved_tio;
   /* Raw input: CP/M does its own echo and line editing. ^C reaches the
-     program (CP/M uses it for warm boot); ^\ still quits the emulator. */
-  t.c_lflag &= ~(ICANON | ECHO | ISIG);
-  t.c_lflag |= 0;
+     program (CP/M uses it for warm boot); ^\ still quits the emulator.
+     So signals stay on for SIGQUIT only. Without IEXTEN the terminal
+     does not take ^O and ^V for itself. */
+  t.c_lflag &= ~(ICANON | ECHO | IEXTEN);
+  t.c_lflag |= ISIG;
+  t.c_cc[VINTR] = _POSIX_VDISABLE;
+  t.c_cc[VSUSP] = _POSIX_VDISABLE;
   t.c_iflag &= ~(ICRNL | IXON);
   t.c_cc[VMIN] = 1;
   t.c_cc[VTIME] = 0;
   tcsetattr(STDIN_FILENO, TCSANOW, &t);
-  signal(SIGQUIT, exit);
+  signal(SIGQUIT, console_quit);
 }
 
 static int console_ready(void)
@@ -133,6 +144,8 @@ static int console_get(void)
   int c;
 
   while (!console_ready()) {
+    if (exit_request >= 0)
+      return 0x1A;
     if (stdin_eof) {
       /* End of a piped script: leave like the user would. */
       exit_request = 0;

@@ -875,7 +875,10 @@ d_ds:   SJP     expr1
 
 d_end:  LDI     A,#1
         STA     (ended)
-d_ign:
+d_ign:  RTN
+
+; DOEQU handles EQU: the caller tells it by this address, so it must
+; differ from d_ign.
 d_equ:  RTN
 
 d_db:   LDI     A,#1

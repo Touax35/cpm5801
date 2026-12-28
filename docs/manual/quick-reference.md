@@ -91,7 +91,7 @@ UL = function, Y or YL = argument, `SJP 5`. Result in A, or in X for 16 bits. No
 
 Directory functions (15 to 19, 22, 23, 30) return 0 to 3, or FFH.
 
-Random errors: 1 unwritten record, 2 disk full, 3 cannot close extent, 4 unwritten extent, 5 directory full, 6 past end.
+Random errors: 1 unwritten block, 2 disk full, 3 cannot close extent, 4 unwritten extent, 5 directory full, 6 past end.
 
 ## Page zero and FCB
 
