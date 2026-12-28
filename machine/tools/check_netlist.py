@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 #
 # A small electrical rules check on the netlist that KiCad exports
 # (kicad-cli 7 has no "sch erc"; KiCad 8 and later have one).

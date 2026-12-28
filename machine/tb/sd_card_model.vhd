@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- sd_card_model: a microSD card in SPI mode 0, for the testbench (not synthesisable).
 -- Commands: CMD0, CMD8, CMD16, CMD17 (read a block), CMD24 (write a block), CMD55, ACMD41, CMD58.

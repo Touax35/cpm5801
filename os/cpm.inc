@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; Memory layout of CP/M-5801 (64 KB system).
 ;

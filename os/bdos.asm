@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; CP/M-5801 BDOS: the CP/M 2.2 BDOS translated to the LH5801.
 ;

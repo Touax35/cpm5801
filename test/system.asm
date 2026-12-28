@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; SYSTEM.COM, run by the CCP in the system test (see system.in): print
 ; the command tail and the two FCBs that the CCP filled in. Return to

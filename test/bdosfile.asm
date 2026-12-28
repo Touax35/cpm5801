@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; BDOS file functions on B:, through 0005H like a CP/M program. Each
 ; step prints its letter; a failure prints FAIL after it.

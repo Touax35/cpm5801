@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- sram128k: the 128 KB static RAM of the board (U3, AS6C1008-55), no tri-state.
 -- Same style as components/rtl/HM6116.vhd of the pc1500 repository:

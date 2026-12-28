@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """blankimg.py SIZE FILE: make a blank CP/M disk image of SIZE bytes.
 
 Every byte is E5H (an empty directory), except the last one, which is 1AH.

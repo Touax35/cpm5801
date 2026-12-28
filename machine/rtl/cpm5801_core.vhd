@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- cpm5801_core: the CP/M-5801 board (kicad/, rev 0.2), with no tri-state. Same netlist as the schematic:
 --   cpu sheet  U1 LH5801                       -> LH5801 of components/rtl (pc1500 repository)

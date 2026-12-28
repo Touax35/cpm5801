@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; Common routines for the CP/M-5801 utilities. Include in the code,
 ; after util.inc. Unless said otherwise they keep X, Y and U.

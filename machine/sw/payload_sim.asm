@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; Test payload for the RTL simulation (tb/tb_cpm5801.vhd). The boot ROM loads it from block 0 of the
 ; card to D800H and jumps to it, after it has removed the ROM. It checks the hardware that the boot

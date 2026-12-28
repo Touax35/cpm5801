@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 #
 # runtest.sh EMU BUILD NAME: run the machine test test/NAME.asm, already
 # assembled to BUILD/test/NAME.hex. See test/README.md.

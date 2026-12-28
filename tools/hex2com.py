@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """hex2com.py IN.hex OUT.com: make a CP/M .COM file from an Intel HEX
 file of a program at 0100H. The file holds 0100H up to the last byte,
 padded to whole 128-byte records. The gaps (.ds) and the padding are

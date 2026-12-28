@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 # Builds and runs the RTL testbench of the board (machine/tb/tb_cpm5801.vhd) with GHDL:
 #   1. assembles the boot ROM and the test payload (tools/mksw.sh), makes bootrom_pkg and the card contents;
 #   2. compiles the cpu5801 core, the LH5801 and LH5810 of the pc1500 repository, and machine/rtl;

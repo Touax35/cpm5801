@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """mkforms.py LH5801.CSV ASM REF: write every form of every LH5801
 instruction, once for the ASM of CP/M-5801 (ASM, CR LF lines) and once
 for AS5801 (REF), so that the test asm can compare their codes. The

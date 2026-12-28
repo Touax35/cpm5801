@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """mkdistab.py LH5801.CSV OUT.INC: make the disassembler tables of DDT
 from the instruction list of AS5801 (../as5801/as5801/
 lh5801.csv: mnemonic, operands, encoding).

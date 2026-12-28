@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky (the LH5801 and CP/M port)
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky) (the LH5801 and CP/M port)
 ;
 ; TBASIC: Palo Alto Tiny BASIC for CP/M-5801. "TBASIC" or "TBASIC name"
 ;

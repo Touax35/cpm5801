@@ -1,7 +1,7 @@
 # The CP/M-5801 machine (hardware)
 
 SPDX-License-Identifier: GPL-3.0-or-later
-Copyright (C) 2026 Lionel Tchernatinsky
+Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 
 This directory has what you need to build the CP/M-5801 machine as hardware: the details for an RTL model, and the KiCad project for the board.
 

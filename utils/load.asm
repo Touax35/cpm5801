@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; LOAD: make a .COM program from an Intel HEX file, as the LOAD of
 ; CP/M 2.2. "LOAD NAME" reads NAME.HEX (made by ASM) and writes

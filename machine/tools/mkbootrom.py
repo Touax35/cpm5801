@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """Make the VHDL package bootrom_pkg from an Intel hex file of the boot ROM.
 
 usage: mkbootrom.py BOOT.hex OUT.vhd

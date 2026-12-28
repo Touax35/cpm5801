@@ -3,7 +3,7 @@
 CP/M 2.2 for the Sharp LH5801, the CPU of the Sharp PC-1500, on an emulated machine built for it.
 
 SPDX-License-Identifier: GPL-3.0-or-later
-Copyright (C) 2026 Lionel Tchernatinsky
+Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 
 The CPU is the Sail model in the sibling repository `sail5801` (the strict LH5801 on the flat bus). The assembler is `as5801`, the LH5801 port of ASxxxx 6, also a sibling repository. Both are expected next to this one (`../sail5801` and `../as5801`). The machine around the CPU and the OS are here.
 

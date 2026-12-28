@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- cpm5801_decode: the address decoder of the mem sheet, gate by gate (doc/memory-map.md).
 --   U5  74HC688   AD15..AD8 = F0H                        -> page_f0

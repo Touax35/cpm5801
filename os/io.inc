@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; The I/O registers of CP/M-5801, in ME1 (use the # forms: STA #(CON_DATA)).
 ; Same values as host/cpm_io.h. Keep both files in step.

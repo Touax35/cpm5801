@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- Testbench of cpm5801_core: the boot ROM (sw/boot.asm) starts the board, prints the banner on the console,
 -- starts the SD card model, loads block 0 (sw/payload_sim.asm) and removes the ROM; the payload then checks

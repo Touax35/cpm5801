@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; A stand-in for the CCP, at CCP. The test runner SYSGENs it with the
 ; BIOS onto A: and starts the machine from the boot ROM: ROM, cold boot,

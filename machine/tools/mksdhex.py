@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Lionel Tchernatinsky
+# Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 """Make the card contents for tb/sd_card_model.vhd: one hex byte on each line, from block 0.
 
 usage: mksdhex.py PAYLOAD.hex LOADADR OUT.txt

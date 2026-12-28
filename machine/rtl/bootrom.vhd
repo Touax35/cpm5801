@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Copyright (C) 2026 Lionel Tchernatinsky
+-- Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 --
 -- bootrom: the 2 KB boot ROM (U4, AT28C64B; A11 and A12 are tied low). Registered read, one clk after
 -- A, like components/rtl/SC613128F.vhd. The contents are in bootrom_pkg, made by tools/mkbootrom.py

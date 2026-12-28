@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; SUBMIT: run the commands of a file, for CP/M-5801. A new LH5801
 ; program that works as the CP/M 2.2 SUBMIT:

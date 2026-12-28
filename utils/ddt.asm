@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; DDT: the debugger, for CP/M-5801. A new LH5801 program with the main
 ; commands of the CP/M 2.2 DDT, and an LH5801 disassembler. "DDT" or

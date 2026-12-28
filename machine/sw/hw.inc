@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright (C) 2026 Lionel Tchernatinsky
+; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; The hardware of the CP/M-5801 board (machine/): LH5810 registers in ME1 and the port bits.
 ; Same values as machine/rtl/cpm5801_pkg.vhd. Keep both files in step.
