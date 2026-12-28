@@ -45,7 +45,7 @@ MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cp
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all os utils test sysgen run clean help rtl-sim
+.PHONY: all os utils test sysgen run clean help rtl-sim manual
 
 all: $(EMU)
 
@@ -56,6 +56,7 @@ help:
 	@echo "make test       run the machine tests (test/*.asm)"
 	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
+	@echo "make manual     build the PDF manual, $(B)/cpm5801-manual.pdf (needs XeLaTeX)"
 	@echo "make clean      remove $(B)/"
 	@echo "Variables: SAIL, SAIL_DIR (default: from opam), M (../sail5801), ASX (../as5801), CC, CFLAGS"
 
@@ -128,6 +129,11 @@ os: $(OS_HEX)
 # A test is a test/NAME.asm with an expected test/NAME.out; the other
 # .asm files are helpers, such as the CCP stub.
 TESTS := $(basename $(notdir $(wildcard test/*.out)))
+
+# The PDF manual, from the pages of docs/
+manual:
+	@mkdir -p $(B)
+	python3 tools/mkmanual.py $(B)/cpm5801-manual.pdf
 
 # RTL simulation of the board (machine/): needs GHDL, ../cpu5801 and ../pc1500
 rtl-sim:

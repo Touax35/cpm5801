@@ -4,6 +4,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
 
 | If you want to | Read |
 |---|---|
+| Have the full manual in one PDF file | `make manual`, then `build/cpm5801-manual.pdf` ([about the manual](manual/README.md)) |
 | Build and start CP/M-5801 | [Installation](install.md) |
 | Learn to use CP/M | [User guide](user-guide.md), then the [tutorials](tutorials/README.md) |
 | Find the details of a command | [Command reference](reference/commands.md) and [utility reference](reference/utilities.md) |
