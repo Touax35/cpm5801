@@ -168,7 +168,7 @@ cpmcp -f cpm5801 a.img 0:hello.prn .      # copy HELLO.PRN from A:
 cpmls -f cpm5801-hd c.img                 # the hard disk C: has its own format
 ```
 
-Text files for CP/M end their lines with CR LF (carriage return and line feed). If the last 128-byte record is not full, the text ends with Ctrl-Z (1AH). Many files from Linux or macOS end their lines with LF only. TYPE and ED expect CR LF. Change the line ends before you copy a file, for example with `sed 's/$/\r/'`.
+Text files for CP/M end their lines with CR LF (carriage return and line feed). If the last 128-byte record is not full, the text ends with Ctrl-Z (1AH). Many files from Linux or macOS end their lines with LF only. TYPE and ED expect CR LF. `cpmcp -t` changes the line ends and adds the Ctrl-Z when it copies a text file to a disk.
 
 ## Error messages
 

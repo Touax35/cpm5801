@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
-"""Build the CP/M-5801 manual (PDF) from the Markdown pages of docs/.
+"""Build the CP/M-5801 books (PDF) from the Markdown pages of docs/.
 
-Usage: mkmanual.py OUTPUT.pdf
+Usage: mkmanual.py OUTPUT_DIR [BOOK ...]
+
+Without names, it builds all the books. A page can be in several books,
+so each subject has one source.
 
 It handles the Markdown that docs/ uses: headings, paragraphs, lists,
 tables, fenced code, inline code, bold and links. It needs XeLaTeX.
@@ -16,30 +19,64 @@ import sys
 
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 
-# (part title, pages). A part without a title is front or back matter.
-BOOK = [
-    (None, ["manual/introduction.md"]),
-    ("Installation and operation", [
-        "install.md", "user-guide.md",
-        "tutorials/01-first-session.md", "tutorials/02-first-program.md",
-        "tutorials/03-debugging.md", "tutorials/04-files-and-disks.md"]),
-    ("Software and hardware details", [
-        "manual/software-details.md", "reference/programming.md",
-        "reference/machine.md", "manual/hardware.md"]),
-    ("CP/M reference", [
-        "reference/commands.md", "reference/utilities.md",
-        "reference/asm-language.md", "examples/README.md"]),
-    ("Tiny BASIC", [
-        "tutorials/05-tiny-basic.md",
-        "tbasic/README.md", "tbasic/01-start.md", "tbasic/02-lessons.md",
-        "tbasic/03-programs.md", "tbasic/04-reference.md",
-        "tbasic/05-errors.md", "tbasic/06-techniques.md",
-        "tbasic/07-quick-reference.md", "tbasic/08-glossary.md",
-        "reference/tbasic.md"]),
-    ("Software utilities", ["manual/host-tools.md"]),
-    ("Appendices", ["manual/ascii.md", "glossary.md"]),
-]
-PAGES = [p for _, pages in BOOK for p in pages]
+# A book is (subtitle, parts). A part is (title, pages): a part without a
+# title is front or back matter. The file of book NAME is
+# cpm5801-NAME.pdf.
+TBASIC = ["tutorials/05-tiny-basic.md",
+          "tbasic/README.md", "tbasic/01-start.md", "tbasic/02-lessons.md",
+          "tbasic/03-programs.md", "tbasic/04-reference.md",
+          "tbasic/05-errors.md", "tbasic/06-techniques.md",
+          "tbasic/07-quick-reference.md", "tbasic/08-glossary.md",
+          "reference/tbasic.md"]
+TOOLS = ["reference/ed.md", "reference/asm-language.md", "reference/ddt.md"]
+INTERFACE = ["reference/programming.md", "reference/bdos.md",
+             "examples/README.md"]
+ALTERATION = ["reference/alteration.md", "reference/listings.md"]
+USE = ["user-guide.md", "reference/commands.md", "reference/utilities.md"]
+BACK = ["manual/ascii.md", "glossary.md"]
+
+BOOKS = {
+    "manual": ("Installation, operation and reference manual", [
+        (None, ["manual/introduction.md"]),
+        ("Installation and operation", [
+            "install.md", "user-guide.md",
+            "tutorials/01-first-session.md", "tutorials/02-first-program.md",
+            "tutorials/03-debugging.md", "tutorials/04-files-and-disks.md"]),
+        ("Software and hardware details", [
+            "manual/software-details.md", "reference/programming.md",
+            "reference/machine.md", "manual/hardware.md"]),
+        ("CP/M reference", [
+            "reference/commands.md", "reference/utilities.md",
+            "reference/asm-language.md", "examples/README.md"]),
+        ("Tiny BASIC", TBASIC),
+        ("Software utilities", ["manual/host-tools.md"]),
+        ("Appendices", BACK)]),
+    "system": ("Operating system manual", [
+        ("Features and facilities", ["manual/introduction.md"] + USE),
+        ("Editor, assembler and debugger", TOOLS),
+        ("System interface", INTERFACE),
+        ("System alteration", ALTERATION),
+        ("Appendices", BACK)]),
+    "interface": ("Interface guide", [(None, INTERFACE),
+                                      ("Appendices", BACK)]),
+    "alteration": ("System alteration guide", [
+        (None, ALTERATION + ["reference/machine.md", "manual/host-tools.md"])]),
+    "reference": ("Reference manual", [
+        (None, ["manual/introduction.md"] + USE + TOOLS +
+         ["reference/bdos.md"]),
+        ("Appendices", BACK)]),
+    "users22": ("Guide for users of CP/M 2.2", [
+        (None, ["manual/cpm22-users.md", "reference/programming.md",
+                "manual/host-tools.md"])]),
+    "programmer": ("Programmer's guide", [
+        ("First programs", ["manual/programmers-guide.md"]),
+        ("The tools", TOOLS),
+        ("The system", ["reference/programming.md", "reference/bdos.md",
+                        "manual/software-details.md"]),
+        ("Appendices", BACK)]),
+    "card": ("Quick reference", [(None, ["manual/quick-reference.md"])]),
+}
+BOOK, PAGES = [], []  # of the book that is built now
 
 PREAMBLE = r"""\documentclass[10pt,openany,oneside]{report}
 \usepackage[a4paper,margin=24mm]{geometry}
@@ -54,7 +91,7 @@ PREAMBLE = r"""\documentclass[10pt,openany,oneside]{report}
 \setlength{\parskip}{6pt plus 2pt}
 \setlength{\emergencystretch}{3em}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{CP/M-5801 manual}\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyhead[L]{CP/M-5801}\fancyhead[R]{\nouppercase{\leftmark}}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 \setcounter{tocdepth}{1}
@@ -66,16 +103,34 @@ PREAMBLE = r"""\documentclass[10pt,openany,oneside]{report}
 \vspace{8mm}
 {\LARGE CP/M 2.2 for the Sharp LH5801\par}
 \vspace{4mm}
-{\Large Installation, operation and reference manual\par}
+{\Large @SUBTITLE@\par}
 \vfill
 {Copyright \textcopyright{} 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)\par
 License: GPL-3.0-or-later\par
-CP/M is a trademark of its owner. The plan of this manual follows the plan of the Microsoft SoftCard manual. This manual is not a product of Microsoft, Digital Research or Sharp.\par}
+CP/M is a trademark of its owner. This is not a product of Microsoft, Digital Research or Sharp.\par}
 \end{titlepage}
 \pagenumbering{roman}
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
+"""
+
+# The quick reference card: dense pages, no title page and no contents.
+CARD = r"""\documentclass[9pt]{extarticle}
+\usepackage[a4paper,margin=12mm]{geometry}
+\usepackage{fontspec,longtable,array,booktabs,fvextra,titlesec,multicol}
+\usepackage[hidelinks]{hyperref}
+\IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.85]}{}
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+\titlespacing*{\subsection}{0pt}{4pt}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{3pt}
+\renewcommand{\arraystretch}{0.95}
+\setcounter{secnumdepth}{0}
+\pagestyle{plain}
+\begin{document}
+{\LARGE\bfseries CP/M-5801 quick reference}\par
 """
 
 SPECIAL = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$",
@@ -185,7 +240,7 @@ def schematic(work):
                "does not show the schematic.")
 
 
-def convert(page, work):
+def convert(page, work, card=False):
     with open(os.path.join(DOCS, page), encoding="utf-8") as f:
         lines = f.read().split("\n")
     out, lists, seen, i = [], [], {}, 0
@@ -224,7 +279,8 @@ def convert(page, work):
         if heading:
             close()
             level, title = len(heading.group(1)), heading.group(2)
-            command = ["chapter", "section", "subsection", "subsubsection"][level - 1]
+            command = ["chapter", "section", "subsection", "subsubsection"][
+                level - 1 + card]
             plain = title.replace("`", "")
             anchor = slug(plain)
             count = seen.get(anchor, 0)
@@ -268,29 +324,29 @@ def convert(page, work):
     return "\n".join(out)
 
 
-def latex(work):
-    out = [PREAMBLE]
+def latex(work, name):
+    card = name == "card"
+    out = [CARD if card else
+           PREAMBLE.replace("@SUBTITLE@", esc(BOOKS[name][0]))]
     for title, pages in BOOK:
         if title == "Appendices":
             out.append(r"\appendix" + "\n" + r"\part*{Appendices}" + "\n" +
                        r"\addcontentsline{toc}{part}{Appendices}")
         elif title:
             out.append(r"\part{%s}" % esc(title))
-        out.extend(convert(p, work) for p in pages)
+        out.extend(convert(p, work, card) for p in pages)
     out.append(r"\end{document}")
     return "\n\n".join(out) + "\n"
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    if not shutil.which("xelatex"):
-        sys.exit("mkmanual: xelatex not found")
-    pdf = os.path.abspath(sys.argv[1])
+def build(name, outdir):
+    BOOK[:] = BOOKS[name][1]
+    PAGES[:] = [p for _, pages in BOOK for p in pages]
+    pdf = os.path.join(outdir, "cpm5801-%s.pdf" % name)
     work = os.path.splitext(pdf)[0] + ".tex.d"
     os.makedirs(work, exist_ok=True)
     with open(os.path.join(work, "manual.tex"), "w", encoding="utf-8") as f:
-        f.write(latex(work))
+        f.write(latex(work, name))
     cmd = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "manual.tex"]
     for _ in range(3):  # contents and page references settle in three runs
         run = subprocess.run(cmd, cwd=work, capture_output=True, text=True,
@@ -299,6 +355,16 @@ def main():
             sys.exit("mkmanual: xelatex failed\n" + run.stdout[-3000:])
     shutil.copyfile(os.path.join(work, "manual.pdf"), pdf)
     print(pdf)
+
+
+def main():
+    names = sys.argv[2:] or list(BOOKS)
+    if len(sys.argv) < 2 or any(n not in BOOKS for n in names):
+        sys.exit(__doc__)
+    if not shutil.which("xelatex"):
+        sys.exit("mkmanual: xelatex not found")
+    for name in names:
+        build(name, os.path.abspath(sys.argv[1]))
 
 
 if __name__ == "__main__":

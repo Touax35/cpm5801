@@ -91,7 +91,7 @@ All 2.2 functions are available.
 | 8 | Set the I/O byte | YL = I/O byte | |
 | 9 | Print a string that ends with `$` | Y = address | |
 | 10 | Read a console line with editing | Y = buffer: size, count, text | The count and the text in the buffer |
-| 11 | Console status | | A = FFH (a key is ready) or 0 |
+| 11 | Console status | | A = 01H (a key is ready) or 0 |
 | 12 | Version number | | X = 0022H (CP/M 2.2) |
 | 13 | Reset the disk system, select A:, DMA = 0080H | | |
 | 14 | Select a drive | YL = drive (0 = A:) | |

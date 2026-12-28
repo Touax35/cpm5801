@@ -4,7 +4,7 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
 
 | If you want to | Read |
 |---|---|
-| Have the full manual in one PDF file | `make manual`, then `build/cpm5801-manual.pdf` ([about the manual](manual/README.md)) |
+| Have the books as PDF files | `make manual`, then `build/cpm5801-*.pdf` ([about the books](manual/README.md)) |
 | Build and start CP/M-5801 | [Installation](install.md) |
 | Learn to use CP/M | [User guide](user-guide.md), then the [tutorials](tutorials/README.md) |
 | Find the details of a command | [Command reference](reference/commands.md) and [utility reference](reference/utilities.md) |
@@ -32,6 +32,10 @@ CP/M-5801 is CP/M 2.2 for the Sharp LH5801 CPU, on an emulated machine. This dir
   - [Utilities](reference/utilities.md)
   - [Tiny BASIC](reference/tbasic.md)
   - [Programming guide](reference/programming.md)
+  - [BDOS functions](reference/bdos.md)
+  - [The editor ED](reference/ed.md)
+  - [The debugger DDT](reference/ddt.md)
+  - [System alteration](reference/alteration.md) and [listings](reference/listings.md)
   - [ASM language](reference/asm-language.md)
   - [Machine and emulator](reference/machine.md)
 - [TBASIC manual for beginners](tbasic/README.md)
