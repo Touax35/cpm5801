@@ -45,7 +45,7 @@ MODEL_C := $(M)/src/ucsim/lh5801_model.c $(M)/src/ucsim/rts_stub.c $(M)/src/c/cp
 HOST_C := $(wildcard host/*.c)
 HOST_H := $(wildcard host/*.h)
 
-.PHONY: all os utils test sysgen run clean help rtl-sim manual
+.PHONY: all os utils apps test test-apps sysgen run clean help rtl-sim manual
 
 all: $(EMU)
 
@@ -53,8 +53,11 @@ help:
 	@echo "make            build $(EMU)"
 	@echo "make os         assemble the boot ROM, CCP, BDOS and BIOS ($(B)/os)"
 	@echo "make utils      assemble the utilities (utils/*.asm -> $(B)/utils/*.com)"
+	@echo "make apps       build the programs of apps/ and the floppy $(B)/apps.img (needs ../sdcc-pc1500)"
 	@echo "make test       run the machine tests (test/*.asm)"
-	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img"
+	@echo "make test-apps  play the programs of apps/ and check the screen (needs cpmtools)"
+	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img,"
+	@echo "                D: is $(B)/apps.img if 'make apps' made it. MHZ=3.375 gives the speed of the nano board"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
 	@echo "make manual     build the PDF books, $(B)/cpm5801-*.pdf (needs XeLaTeX)"
 	@echo "make clean      remove $(B)/"
@@ -121,12 +124,77 @@ UTILS_COM := $(foreach u,$(UTILS),$(B)/utils/$(u).com)
 
 utils: $(UTILS_COM)
 
+# The programs of apps/ (see apps/README.md): build/apps/NAME.com and a floppy
+# with all of them. The C programs are built by tools/ccpm.py with the SDCC of
+# ../sdcc-pc1500. It has the source of Colossal Cave too, which is used there.
+SDCC ?= $(abspath ../sdcc-pc1500/sdcc)
+export SDCC
+ADVENT := $(SDCC)/device/examples/lh5801/banked/advent
+CLIB := tools/ccpm.py $(wildcard c/*.asm c/lib/* c/include/*)
+APPS_COM := $(foreach a,2048 cpmtris mazezam qe advent zm,$(B)/apps/$(a).com)
+APPS_DATA := $(B)/apps/advent.dat apps/zm/zork1.z3
+
+define asm_app
+$(B)/apps/$(1).com: apps/$(1)/$(1).asm apps/scr.inc $(INCS) utils/util.inc \
+		tools/hex2com.py $(AS) $(LINK)
+	@mkdir -p $(B)/apps/$(1)
+	@cp apps/$(1)/$(1).asm apps/scr.inc utils/util.inc os/cpm.inc $(B)/apps/$(1)/
+	@cd $(B)/apps/$(1) && $(abspath $(AS)) -gloaxf $(1).asm \
+		&& $(abspath $(LINK)) -n -i -u $(1) $(1).rel
+	python3 tools/hex2com.py $(B)/apps/$(1)/$(1).hex $$@
+endef
+$(eval $(call asm_app,2048))
+$(eval $(call asm_app,cpmtris))
+
+# The library of tools/ccpm.py is made once, before the programs, so that
+# "make -j" does not make it twice.
+$(B)/c/lib.stamp: $(CLIB)
+	@test -x "$(SDCC)/bin/sdcc" || { echo "Error: no SDCC in $(SDCC). Build ../sdcc-pc1500, or pass SDCC="; exit 1; }
+	@mkdir -p $(B)/apps $(B)/test
+	python3 tools/ccpm.py --lib-only
+	@touch $@
+
+$(B)/apps/mazezam.com: apps/mazezam/mazezam.c $(B)/c/lib.stamp
+	python3 tools/ccpm.py -o $@ $<
+$(B)/apps/qe.com: apps/qe/qe.c apps/qe/libcuss.c apps/qe/libcuss.h $(B)/c/lib.stamp
+	python3 tools/ccpm.py -o $@ $(filter %.c,$^)
+$(B)/apps/zm.com: $(wildcard apps/zm/*.c apps/zm/*.h apps/zm/*.asm) $(B)/c/lib.stamp
+	python3 tools/ccpm.py -o $@ $(filter %.c %.asm,$^)
+$(B)/apps/advent.com: apps/advent/io_cpm.c $(B)/advent/advent.dat $(B)/c/lib.stamp
+	python3 tools/ccpm.py -o $@ -D HOST -I $(ADVENT) $< \
+		$(foreach m,start main turn motion verbs vocab advdata,$(ADVENT)/$(m).c) \
+		$(B)/advent/travel_data.asm $(B)/advent/vocab_data.asm
+# The texts, and two tables in assembly for advent.com
+$(B)/advent/advent.dat: apps/advent/mkdat.py $(wildcard $(ADVENT)/*.*)
+	@mkdir -p $(B)/advent
+	python3 apps/advent/mkdat.py $(ADVENT) $(B)/advent
+$(B)/apps/advent.dat: $(B)/advent/advent.dat
+	@mkdir -p $(B)/apps
+	cp $< $@
+$(B)/test/clib.com: test/clib.c $(B)/c/lib.stamp
+	python3 tools/ccpm.py -o $@ $<
+
+apps: $(B)/apps.img
+
+$(B)/apps.img: $(APPS_COM) $(APPS_DATA) os/diskdefs
+	@command -v cpmcp >/dev/null || { echo "Error: cpmtools not found"; exit 1; }
+	@cp os/diskdefs $(B)/diskdefs
+	python3 tools/blankimg.py 256256 $@
+	@for f in $(APPS_COM) $(APPS_DATA); do \
+	  (cd $(B) && cpmcp -f cpm5801 apps.img $(CURDIR)/$$f 0:$$(basename $$f)) || exit 1; \
+	done
+
+test-apps: $(EMU) $(OS_HEX) $(APPS_COM) $(APPS_DATA) $(B)/test/clib.com
+	python3 test/apps.py
+
 OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 
 os: $(OS_HEX)
 
 # The nano board (nano1500/rtl/cpm): its boot ROM, its BIOS, a system disk and
 # the image of the microSD card. Write build/nano/card.img to a card with dd.
+# D: has the programs of apps/ if "make apps" made them before.
+APPS_IMG := $(wildcard $(B)/apps.img)
 .PHONY: nano
 $(B)/os/bios_nano.hex: os/bios_nano.asm os/bios.asm $(INCS) $(AS) $(LINK)
 	@mkdir -p $(B)/os
@@ -142,7 +210,7 @@ $(B)/os/boot_nano.hex: machine/sw/boot_nano.asm $(INCS) $(AS) $(LINK)
 nano: $(B)/nano/card.img $(B)/os/boot_nano.hex
 
 $(B)/nano/card.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.hex \
-		$(UTILS_COM) machine/tools/mknano.py
+		$(UTILS_COM) machine/tools/mknano.py $(APPS_IMG)
 	@mkdir -p $(B)/nano
 	@rm -f $(B)/nano/a.img
 	$(EMU) --drive A=$(B)/nano/a.img --hex $(B)/os/ccp.hex --hex $(B)/os/bdos.hex \
@@ -153,7 +221,7 @@ $(B)/nano/card.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.he
 	    (cd $(B)/nano && cpmcp -f cpm5801 a.img ../utils/$$u.com 0:$$u.com) || exit 1; \
 	  done; \
 	else echo "cpmtools not found: no utilities on a.img"; fi
-	python3 machine/tools/mknano.py $@ $(B)/nano/a.img
+	python3 machine/tools/mknano.py $@ $(B)/nano/a.img $(if $(APPS_IMG),- - $(APPS_IMG))
 
 # The tests: see test/README.md and tools/runtest.sh.
 # A test is a test/NAME.asm with an expected test/NAME.out; the other
@@ -197,7 +265,8 @@ sysgen: $(EMU) $(OS_HEX) $(UTILS_COM)
 
 run: $(EMU) $(OS_HEX) | $(B)/a.img
 	$(EMU) --rom $(B)/os/boot.hex --drive A=$(B)/a.img --drive B=$(B)/b.img \
-	  --hd C=$(B)/c.img
+	  --hd C=$(B)/c.img $(if $(wildcard $(B)/apps.img),--drive D=$(B)/apps.img) \
+	  --adm3a $(if $(MHZ),--mhz $(MHZ))
 
 clean:
 	rm -rf $(B)

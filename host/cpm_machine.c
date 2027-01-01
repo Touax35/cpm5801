@@ -23,6 +23,7 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 #include <stdlib.h>
 #include <string.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "lh5801_model.h"
@@ -159,11 +160,79 @@ static int console_get(void)
   return c;
 }
 
+/* --adm3a: show the codes of the ADM-3A on the terminal of the host,
+ * which takes ANSI codes. These are the codes of the nano board
+ * (os/nano_vid.inc): cursor, clear, erase, reverse in bit 7 and the
+ * colors. As there, a character in the last column moves the cursor to
+ * the next line at once. */
+static int adm3a;
+
+static void adm3a_put(int c)
+{
+  static int state, row, col;
+  static const int ansi[8] = { 0, 4, 2, 6, 1, 5, 3, 7 };   /* RGB to BGR */
+  int n;
+
+  switch (state) {
+  case 1:
+    state = c == '=' ? 2 : c == 'b' ? 4 : c == 'c' ? 5 : 0;
+    return;
+  case 2:
+    row = (c & 0x7F) - 32;
+    state = 3;
+    return;
+  case 3:
+    col = (c & 0x7F) - 32;
+    state = 0;
+    printf("\033[%d;%dH", row + 1, col + 1);
+    return;
+  case 4:
+  case 5:
+    n = c & 15;
+    if (n == 0)
+      printf("\033[%dm", state == 4 ? 39 : 49);
+    else
+      printf("\033[%dm", (state == 4 ? 30 : 40) + (n & 8 ? 60 : 0) + ansi[n & 7]);
+    state = 0;
+    return;
+  }
+  switch (c) {
+  case 0x08: if (col > 0) { col--; putchar(c); } return;
+  case 0x09: col = (col | 7) + 1; if (col > 79) col = 79; putchar(c); return;
+  case 0x0B: printf("\033[A"); return;
+  case 0x0C: if (col < 79) { col++; printf("\033[C"); } return;
+  case 0x0D: col = 0; putchar(c); return;
+  case 0x17: printf("\033[J"); return;
+  case 0x18: printf("\033[K"); return;
+  case 0x1A: col = 0; printf("\033[H\033[2J"); return;
+  case 0x1B: state = 1; return;
+  case 0x1E: col = 0; printf("\033[H"); return;
+  }
+  if ((c & 0x7F) < 32) {
+    putchar(c & 0x7F);
+    return;
+  }
+  if (c & 0x80)
+    printf("\033[7m%c\033[27m", c & 0x7F);
+  else
+    putchar(c);
+  if (++col == 80) {
+    col = 0;
+    printf("\r\n");
+  }
+}
+
 static void console_put(int c)
 {
   unsigned char b = (unsigned char)c;
 
   script_polls = 0;
+  if (adm3a) {
+    adm3a_put(b);
+    if (fflush(stdout) != 0)
+      exit_request = 1;
+    return;
+  }
   if (write(STDOUT_FILENO, &b, 1) < 0)
     exit_request = 1;
 }
@@ -448,6 +517,32 @@ static int sysgen(int n)
   return 0;
 }
 
+/* --mhz: run at the speed of an LH5801 with this clock. The model gives
+ * the cycles of each instruction. Every 2 ms of machine time, sleep until
+ * the clock of the host is there. Time lost by more than 50 ms (the
+ * program waited for a key, or the host is too slow) is not made up. */
+static double mhz;
+
+static void keep_time(int cycles)
+{
+  static double machine;        /* microseconds */
+  static double next;
+  struct timespec t;
+  double host;
+
+  machine += cycles / mhz;
+  if (machine < next)
+    return;
+  next = machine + 2000;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  host = t.tv_sec * 1e6 + t.tv_nsec / 1e3;
+  if (machine > host + 50000 || machine < host - 50000) {
+    machine = host;
+    next = machine + 2000;
+  } else if (machine > host)
+    usleep((useconds_t)(machine - host));
+}
+
 static void usage(void)
 {
   fprintf(stderr,
@@ -465,6 +560,10 @@ static void usage(void)
     "  --pc ADDR           start at ADDR instead of the reset vector\n"
     "  --sysgen X          write D800H-FEFFH of ME0 to the 3 system tracks\n"
     "                      of drive X, then exit (after --hex/--load)\n"
+    "  --adm3a             show the screen codes of an ADM-3A on an ANSI\n"
+    "                      terminal\n"
+    "  --mhz N             run at the speed of an LH5801 with a clock of\n"
+    "                      N MHz (the nano board: 3.375)\n"
     "  --max-steps N       stop after N instructions (tests)\n"
     "  --trace             print PC and registers before each instruction\n");
 }
@@ -518,6 +617,14 @@ int main(int argc, char **argv)
       start_pc = strtol(v, NULL, 0) & 0xFFFF; i++;
     } else if (!strcmp(o, "--max-steps") && v) {
       max_steps = strtoull(v, NULL, 0); i++;
+    } else if (!strcmp(o, "--adm3a")) {
+      adm3a = 1;
+    } else if (!strcmp(o, "--mhz") && v) {
+      mhz = strtod(v, NULL); i++;
+      if (!(mhz > 0)) {
+        usage();
+        return 2;
+      }
     } else if (!strcmp(o, "--trace")) {
       trace = 1;
     } else {
@@ -568,6 +675,8 @@ int main(int argc, char **argv)
       return 3;
     }
     steps++;
+    if (mhz > 0)
+      keep_time(c);
     if (max_steps && steps >= max_steps) {
       console_restore();
       fprintf(stderr, "\ncpm5801: stopped after %llu instructions\n", steps);

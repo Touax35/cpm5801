@@ -23,6 +23,8 @@ The [documentation](docs/README.md) has an installation guide, a user guide, tut
 | BDOS (`os/bdos.asm`) | Works: hand translation of the DRI CP/M 2.2 BDOS, E100H-F2CDH. Console and file functions tested from TPA programs, disks exchanged with cpmtools |
 | CCP (`os/ccp.asm`) | Works: hand translation of the DRI CP/M 2.2 CCP, D800H-E089H. DIR, ERA, TYPE, SAVE, REN, USER, drive change, and LH5801 `.COM` programs with their command tail and FCBs |
 | Utilities (`utils/`) | LH5801 programs, put on `build/a.img` by `make run`/`make sysgen`: DUMP (from DRI's DUMP.ASM); STAT, PIP, SUBMIT, ED, DDT, ASM and LOAD (new, with the commands and output of their CP/M 2.2 versions). DDT has an LH5801 disassembler and ASM is a two-pass LH5801 assembler (NAME.ASM to NAME.HEX and NAME.PRN, the AS5801 syntax, ORG/EQU/DB/DW/DS/END); their tables are made by `tools/mkdistab.py` from the AS5801 instruction list. LOAD makes NAME.COM from NAME.HEX. CRACK is a game (`CRACK` or `CRACK seed`: find the 4-digit combination of a safe in 10 tries). TBASIC is Palo Alto Tiny BASIC 2.0 of Li-Chen Wang, translated from the 8080 source, with `BYE`, `SAVE` and `LOAD` ([docs/reference/tbasic.md](docs/reference/tbasic.md)) |
+| C programs (`c/`, `tools/ccpm.py`) | Works: the SDCC of `../sdcc-pc1500` with a CP/M library (files, screen, BDOS). See [c/README.md](c/README.md) |
+| Programs (`apps/`) | Zork I with the interpreter ZM, Colossal Cave, MazezaM, 2048, Cpmtris, the editor `qe`. See [apps/README.md](apps/README.md) |
 
 ## Build and test
 
@@ -30,8 +32,11 @@ The [documentation](docs/README.md) has an installation guide, a user guide, tut
 make                 # build/cpm5801
 make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
+make apps            # the programs of apps/ on build/apps.img (Zork I, Adventure, qe...), needs ../sdcc-pc1500
+make test-apps       # play these programs and check the screen
 make rtl-sim         # simulate the board in VHDL (machine/), needs GHDL, ../cpu5801, ../pc1500
-make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build/c.img
+make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build/c.img, D: build/apps.img (if it is there)
+make run MHZ=3.375   # the same, at the speed of the nano board
 make sysgen          # put a new system on build/a.img, keeping its files
 ```
 
@@ -84,7 +89,7 @@ cpmcp -f cpm5801 a.img hello.txt 0:hello.txt
 ```
 build/cpm5801 [--rom FILE] [--drive X=IMAGE] [--ro X=IMAGE]
               [--load ADDR,FILE] [--hex FILE] [--pc ADDR] [--sysgen X]
-              [--max-steps N] [--trace]
+              [--adm3a] [--mhz N] [--max-steps N] [--trace]
 ```
 
 ## The assembler

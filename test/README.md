@@ -41,3 +41,17 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `tbmanual` | The examples of the TBASIC manual (`docs/tbasic/`): the quick start, the 10 lessons and their solutions, `SAVE` and `LOAD` with `DIR`, `TYPE` and `ERA`, the error messages and the techniques. Each example in the manual must be a part of `tbmanual.out` |
 | `tbexamples` | The BASIC programs of `docs/examples/`, copied with LF line ends: each one loaded by `TBASIC NAME` and run |
 | `tbasic` | TBASIC: `TBASIC B:PRIMES` loads a lowercase program from cpmtools (`tbasic.pre`) and runs it (`@` array, `FOR` in `IF`); expressions, `PRINT` formats and strings, `FOR` with `STEP`, nested `GOSUB`, relations, `RND`, `ABS`, `SIZE`; `HOW?`, `WHAT?` and `SORRY` (direct and in a line), `INPUT` with an error and a retry, a `FOR` that stops an older loop, overflow in `NEXT`, Ctrl-C in a running program, DEL, BS, `}` and Ctrl-U, abbreviations, lowercase; `SAVE`, `NEW`, `LOAD`, a missing file, `BYE`. `tbasic.post` checks the saved file with cpmtools |
+
+## The programs of apps/
+
+`make test-apps` runs `test/apps.py`. It needs cpmtools and `../sdcc-pc1500`. Each test boots CP/M on a pseudo-terminal with the program on B:, types keys and looks at the screen. `python3 test/apps.py NAME` runs one test. The files are in `build/test/apps/`.
+
+| Test | Checks |
+|---|---|
+| `2048` | A whole game. After each move, the board and the score must follow the rules |
+| `cpmtris` | A robot plays until 5 lines are full, or until it loses. The blocks on the screen must be where the robot expects them |
+| `zork1` | The commands of `zork.in`, with a fight, `SAVE`, `RESTORE` and a death. `zref.py`, a separate interpreter in Python, must give the same text in each turn. Then a saved game in a new run |
+| `advent` | The lamp, the keys, `SUSPEND`, and the saved game in a new run |
+| `mazezam` | The title, two steps in level 1, the end |
+| `qe` | A file edited, saved and typed |
+| `clib` | The C library: arguments, `printf`, `malloc`, files, `exit` (`clib.c`) |

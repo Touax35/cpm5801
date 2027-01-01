@@ -38,7 +38,7 @@ CP/M-5801 has four drives:
 | A: | `build/a.img` | 8-inch floppy disk, with the system | 238 KB |
 | B: | `build/b.img` | 8-inch floppy disk | 238 KB |
 | C: | `build/c.img` | 8 MB hard disk | 8160 KB |
-| D: | (not attached by `make run`) | 8-inch floppy disk | 238 KB |
+| D: | `build/apps.img`, if `make apps` made it ([the programs](../apps/README.md)) | 8-inch floppy disk | 238 KB |
 
 To change the current drive, type its letter and a colon:
 

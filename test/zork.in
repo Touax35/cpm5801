@@ -1,0 +1,63 @@
+verbose
+open mailbox
+read leaflet
+drop leaflet
+south
+east
+open window
+enter window
+open sack
+take lunch, garlic and bottle
+eat lunch
+up
+take rope
+take knife
+look
+down
+west
+take sword
+take lantern
+examine sword, lantern
+move rug
+open trap door
+turn on lantern
+down
+kill troll with sword
+north
+kill troll with sword
+kill troll with sword
+kill troll with sword
+kill troll with sword
+kill troll with sword
+kill troll with sword
+diagnose
+look
+inventory
+save
+
+score
+kill troll with knife
+throw garlic at troll
+west
+wait
+restore
+
+look
+inventory
+east
+east
+south
+xyzzy
+take all but rope
+"hello", sailor
+what is a grue?
+frotz 12 @ the #5 $
+say "echo"
+turn off lantern
+north
+wait
+north
+north
+score
+quit
+y
