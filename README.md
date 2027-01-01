@@ -34,6 +34,8 @@ make os              # build/os/: boot.hex (ROM), ccp.hex, bdos.hex, bios.hex
 make test            # assemble and run test/*.asm (test/README.md)
 make apps            # the programs of apps/ on build/apps.img (Zork I, Adventure, qe...), needs ../sdcc-pc1500
 make test-apps       # play these programs and check the screen
+make nano            # the boot ROM of the nano board, and a.img to d.img for its FAT32 card (build/nano/card)
+make test-nano       # boot these images from FAT32 cards in the emulator
 make rtl-sim         # simulate the board in VHDL (machine/), needs GHDL, ../cpu5801, ../pc1500
 make run             # boot CP/M: A: is build/a.img, B: is build/b.img, C: build/c.img, D: build/apps.img (if it is there)
 make run MHZ=3.375   # the same, at the speed of the nano board
@@ -89,6 +91,7 @@ cpmcp -f cpm5801 a.img hello.txt 0:hello.txt
 ```
 build/cpm5801 [--rom FILE] [--drive X=IMAGE] [--ro X=IMAGE]
               [--load ADDR,FILE] [--hex FILE] [--pc ADDR] [--sysgen X]
+              [--card IMAGE] [--count]
               [--adm3a] [--mhz N] [--max-steps N] [--trace]
 ```
 

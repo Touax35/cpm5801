@@ -12,6 +12,11 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
    ME1  F000H-F0FFH  I/O registers (see cpm_io.h).
         the rest     64 KB of RAM, free for later use.
 
+   With --card it is the machine of the nano board (nano1500/rtl/cpm): the
+   boot ROM covers F800H-FFFFH while PV = 0, the disks are on a microSD card
+   behind an LH5810 at 9000H-97FFH of ME1, and the keyboard of the PC-1500
+   has no key down.
+
    Disks are image files in the IBM 3740 layout (77 tracks of 26 sectors
    of 128 bytes), the reference format of CP/M 2.2 (cpmtools: ibm-3740). */
 
@@ -28,6 +33,7 @@ Copyright (C) 2026 Lionel Tchernatinsky mailto:lionel@tchernatins.ky
 
 #include "lh5801_model.h"
 #include "cpm_io.h"
+#include "cpm_nano.h"
 
 #define NDRIVES 16
 
@@ -42,6 +48,7 @@ static uint8_t me0[0x10000];
 static uint8_t me1[0x10000];
 static uint8_t rom[ROM_SIZE];
 static int rom_on;
+static int nano;        /* --card: the nano board */
 
 static struct drive drives[NDRIVES];
 static int dsk_drive;
@@ -52,7 +59,7 @@ static FILE *lst_file, *pun_file, *rdr_file;
 static int rdr_tried;
 
 static volatile sig_atomic_t exit_request = -1;
-static int trace;
+static int trace, count;
 
 /* ------------------------------------------------------------ console */
 
@@ -129,15 +136,24 @@ static int console_ready(void)
  * that polls it again and again without printing: one that waits for a
  * key. */
 #define SCRIPT_POLLS 1000
+/* The BIOS of the nano board scans its keyboard for each poll, and never
+ * reads the data register without a key: fewer polls, and the end of the
+ * script is seen here. */
+#define NANO_POLLS 20
 static int script_polls;
 
 static int console_status(void)
 {
-  if (!isatty(STDIN_FILENO) && script_polls < SCRIPT_POLLS) {
+  if (!isatty(STDIN_FILENO) &&
+      script_polls < (nano ? NANO_POLLS : SCRIPT_POLLS)) {
     script_polls++;
     return 0;
   }
-  return console_ready();
+  if (console_ready())
+    return 1;
+  if (nano && stdin_eof)
+    exit_request = 0;
+  return 0;
 }
 
 static int console_get(void)
@@ -389,16 +405,34 @@ static void io_write(uint16_t a, uint8_t v)
 
 /* --------------------------------------------------------- memory hooks */
 
+static int pv_is_set(void)
+{
+  struct lh5801_regs r;
+  lh5801_get_regs(&r);
+  return r.pv & 1;
+}
+
+/* No key of the PC-1500 keyboard is down. */
+static uint64_t no_keys(uint64_t pa)
+{
+  (void)pa;
+  return 0xFF;
+}
+
 static uint64_t mem_read(uint64_t me, uint64_t addr)
 {
   uint16_t a = (uint16_t)addr;
 
   if (me & 1) {
+    if (nano && a >= 0xF004 && a <= 0xF00F)
+      return 0x00;              /* the LH5810 of the keyboard: ON is up */
+    if (nano && a >= 0x9000 && a <= 0x97FF)
+      return nano_lh_read(a & 15);
     if ((a & 0xFF00) == IO_BASE)
       return io_read(a);
     return me1[a];
   }
-  if (rom_on && a >= ROM_BASE)
+  if (rom_on && a >= ROM_BASE && !(nano && pv_is_set()))
     return rom[a - ROM_BASE];
   return me0[a];
 }
@@ -410,6 +444,8 @@ static void mem_write(uint64_t me, uint64_t addr, uint64_t byte)
   if (me & 1) {
     if ((a & 0xFF00) == IO_BASE)
       io_write(a, (uint8_t)byte);
+    else if (nano && a >= 0x9000 && a <= 0x97FF)
+      nano_lh_write(a & 15, (uint8_t)byte);
     else
       me1[a] = (uint8_t)byte;
     return;
@@ -555,6 +591,9 @@ static void usage(void)
     "  --hd X=IMAGE        attach an 8 MB hard disk image (512 tracks of\n"
     "                      128 sectors); a missing file is created.\n"
     "                      CP/M-5801 has its hard disk in C:\n"
+    "  --card IMAGE        the machine of the nano board, with this image of\n"
+    "                      a microSD card (FAT32, with A.IMG to D.IMG). Give\n"
+    "                      its boot ROM with --rom\n"
     "  --load ADDR,FILE    write the binary FILE into ME0 at ADDR\n"
     "  --hex FILE          write the Intel HEX FILE into ME0 (aslink -i)\n"
     "  --pc ADDR           start at ADDR instead of the reset vector\n"
@@ -565,6 +604,7 @@ static void usage(void)
     "  --mhz N             run at the speed of an LH5801 with a clock of\n"
     "                      N MHz (the nano board: 3.375)\n"
     "  --max-steps N       stop after N instructions (tests)\n"
+    "  --count             print the instructions and the cycles at the end\n"
     "  --trace             print PC and registers before each instruction\n");
 }
 
@@ -572,7 +612,7 @@ int main(int argc, char **argv)
 {
   const char *rom_path = NULL;
   long start_pc = -1;
-  unsigned long long max_steps = 0, steps = 0;
+  unsigned long long max_steps = 0, steps = 0, cycles = 0;
   int i, sysgen_drive = -1;
 
   for (i = 1; i < argc; i++) {
@@ -591,6 +631,11 @@ int main(int argc, char **argv)
       if (attach_drive(n, v + 2, !strcmp(o, "--ro"),
                        !strcmp(o, "--hd")) != 0)
         return 1;
+      i++;
+    } else if (!strcmp(o, "--card") && v) {
+      if (nano_open(v) != 0)
+        return 1;
+      nano = 1;
       i++;
     } else if (!strcmp(o, "--load") && v) {
       char *comma;
@@ -625,6 +670,8 @@ int main(int argc, char **argv)
         usage();
         return 2;
       }
+    } else if (!strcmp(o, "--count")) {
+      count = 1;
     } else if (!strcmp(o, "--trace")) {
       trace = 1;
     } else {
@@ -640,6 +687,8 @@ int main(int argc, char **argv)
      init: install the hooks after it, so that our RAM stays clean. */
   lh5801_model_init();
   lh5801_set_mem_hooks(mem_read, mem_write);
+  if (nano)
+    lh5801_set_in_hook(no_keys);
 
   if (rom_path) {
     memset(rom, 0xFF, sizeof rom);
@@ -675,6 +724,13 @@ int main(int argc, char **argv)
       return 3;
     }
     steps++;
+    cycles += c;
+    if (nano && lh5801_get_halt()) {
+      /* nothing on this machine ends the stop state */
+      console_restore();
+      fprintf(stderr, "\ncpm5801: the CPU is stopped\n");
+      return 5;
+    }
     if (mhz > 0)
       keep_time(c);
     if (max_steps && steps >= max_steps) {
@@ -684,5 +740,7 @@ int main(int argc, char **argv)
     }
   }
   console_restore();
+  if (count)
+    fprintf(stderr, "\ncpm5801: %llu instructions, %llu cycles\n", steps, cycles);
   return exit_request;
 }

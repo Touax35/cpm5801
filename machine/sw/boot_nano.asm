@@ -4,21 +4,25 @@
 ; CP/M-5801 boot ROM of the nano board (nano1500/rtl/cpm), at F800H-FFFFH
 ; while PV = 0, as it is after reset.
 ;
-; Starts the microSD card, reads the system tracks of A: (blocks 0 to 19
-; of the card) to CCP..FFFFH and jumps to the BIOS, which hides this ROM
-; with SPV. Writes to F800H-FFFFH go to the RAM under the ROM.
+; Starts the microSD card, finds the disk images A.IMG to D.IMG on its
+; FAT32 volume, reads the system tracks of A: (blocks 0 to 19 of A.IMG) to
+; CCP..FFFFH and jumps to the BIOS, which hides this ROM with SPV. Writes to
+; F800H-FFFFH go to the RAM under the ROM.
+;
+; The BIOS comes back to this ROM for each disk block (DISKIO).
 
         .title  CP/M-5801 boot ROM (nano)
         .include "io.inc"
         .include "cpm.inc"
+        .include "nano_ram.inc"
 
 NBLK    =       20              ; 78 sectors of 128 bytes = 19.5 blocks
 CMD0TRY =       100
 
-VBLK    =       0x9C10          ; next block (ME1)
-
         .area   ROM (ABS)
         .org    0xF800
+
+        JMP     DSKIO           ; F800H: DISKIO, for the BIOS
 
 rom:    LDI     S,#0x00FF       ; a stack in page zero
         SJP     VIDINIT         ; the IWS video card, if it is there
@@ -29,32 +33,43 @@ rom:    LDI     S,#0x00FF       ; a stack in page zero
         SJP     SDINIT
         BCS     nocard
 
+        SJP     MOUNT
+        BCS     novol
+        LDI     XH,#>namsg
+        LDI     XL,#<namsg
+        LDA     #(FOK)
+        BZR     stop
+
         LDI     A,#0
-        STA     #(VBLK)
-        STA     #(SDARG)
-        STA     #(SDARG+1)
-        STA     #(SDARG+2)
-        LDI     YH,#>CCP        ; Y: load address
-        LDI     YL,#<CCP
-load:   LDA     #(VBLK)
-        STA     #(SDARG+3)
-        SJP     SDRD
+        STA     #(FDRV)
+        STA     #(FBLK)
+        STA     #(FBLK+1)
+load:   LDI     UL,#0
+        SJP     DSKIO
         CPI     A,#0
         BZR     rderr
+        LDA     #(FBLK+1)       ; Y: load address, 2 pages a block
+        SHL
+        ADI     A,#>CCP         ; (no carry)
+        STA     YH
+        LDI     YL,#<CCP
         LDI     XH,#>BUF        ; copy BUF (ME1) to (Y)
         LDI     XL,#<BUF
-copy:   LDA     #(X)
+copy1:  LDA     #(X)
         SIN     Y
         INC     X
         CPI     XH,#>(BUF+512)
-        BZR     copy
-        LDA     #(VBLK)
+        BZR     copy1
+        LDA     #(FBLK+1)
         INC     A
-        STA     #(VBLK)
+        STA     #(FBLK+1)
         CPI     A,#NBLK
         BZR     load
         JMP     BIOS            ; cold boot
 
+novol:  LDI     XH,#>nvmsg
+        LDI     XL,#<nvmsg
+        BCH     stop
 nocard: LDI     XH,#>nocmsg
         LDI     XL,#<nocmsg
         BCH     stop
@@ -78,7 +93,14 @@ puts1:  LDA     #(CON_STAT)
 puts3:  RTN
 
 ; Start the card (SDHC only). C set on failure.
-SDINIT: LDI     A,#0
+SDINIT: LDI     XH,#>VP         ; the disk variables: FFH
+        LDI     XL,#0
+        LDI     A,#0xFF
+in0:    STA     #(X)
+        INC     X
+        CPI     XL,#0
+        BZR     in0
+        LDI     A,#0
         STA     #(IODDA)
         STA     #(IOMSK)
         STA     #(IOPC)         ; not selected, low speed
@@ -159,12 +181,18 @@ infail: SJP     DESEL
         RTN
 
         .include "sdport.inc"
+        .include "fatdisk.inc"
+VIDBOOT =       1               ; the small screen driver
         .include "nano_vid.inc"
 
 bnr:    .db     13,10
         .ascii  "CP/M-5801 nano"
         .db     13,10,0
 nocmsg: .ascii  "BOOT: no SDHC card"
+        .db     13,10,0
+nvmsg:  .ascii  "BOOT: no FAT32 volume"
+        .db     13,10,0
+namsg:  .ascii  "BOOT: no A.IMG"
         .db     13,10,0
 rdmsg:  .ascii  "BOOT: read error"
         .db     13,10,0

@@ -1,12 +1,11 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
-; Disks of the nano board BIOS: the four drives are fixed areas of the
-; microSD card (machine/doc/io.md). A CP/M sector of 128 bytes is a
-; quarter of a block. One block stays in BUF. A write goes to the card
-; at once (write through).
-
-SDWRITE =       1
+; Disks of the nano board BIOS: the drives are the files A.IMG to D.IMG on
+; the FAT32 volume of the microSD card. The boot ROM has the code that finds
+; a block of a file (os/fatdisk.inc). A CP/M sector of 128 bytes is a
+; quarter of a block. One block stays in BUF. A write goes to the card at
+; once (write through).
 
 ; READ, WRITE: one sector with the drive, track, sector and DMA address
 ; set. A = 0 if done, 1 on error. WRITE ignores the write type in UL.
@@ -35,7 +34,8 @@ wr1:    LIN     Y
         STA     #(X)
         INC     X
         LOP     .+2-wr1
-        SJP     SDWR
+        LDI     UL,#1
+        SJP     dskrom
         CPI     A,#0
         BZS     rw9
         STA     UL
@@ -51,7 +51,7 @@ dmay:   LDA     (dma)
         STA     YL
         RTN
 
-; The block of the sector in SDARG; (soff) = the sector in the block.
+; FBLK = the block of the sector; (soff) = the sector in the block.
 ; Linear sector: track * SPT + sector - 1, at most 65535.
 block:  LDA     (disk)
         CPI     A,#2
@@ -101,51 +101,38 @@ bl4:    LDA     XL
         LDA     XL
         ROR
         STA     XL
-        LDA     (disk)                  ; plus the start of the drive
-        STA     UL
-        LDI     A,#0x00                 ; A: block 0
-        CPI     UL,#1
-        BCR     bl5
-        LDI     A,#0x04                 ; B: 1024
-        CPI     UL,#2
-        BCR     bl5
-        LDI     A,#0x10                 ; C: 4096
-        CPI     UL,#3
-        BCR     bl5
-        LDI     A,#0x08                 ; D: 2048
-bl5:    REC
-        ADC     XH
-        STA     #(SDARG+2)
+        LDA     XH
+        STA     #(FBLK)
         LDA     XL
-        STA     #(SDARG+3)
-        LDI     A,#0
-        STA     #(SDARG)
-        STA     #(SDARG+1)
+        STA     #(FBLK+1)
         RTN
 
-; Read the block SDARG into BUF, if it is not there. A = 0 if done.
+; Read the block FBLK of the drive into BUF, if it is not there. A = 0 if
+; done. FDRV is the drive of the block in BUF.
 fill:   LDA     (bvalid)
         BZS     fill1
+        LDA     (disk)
+        CPA     #(FDRV)
+        BZR     fill1
         LDA     (bblock)
-        STA     UL
-        LDA     #(SDARG+2)
-        CPA     UL
+        CPA     #(FBLK)
         BZR     fill1
         LDA     (bblock+1)
-        STA     UL
-        LDA     #(SDARG+3)
-        CPA     UL
+        CPA     #(FBLK+1)
         BZR     fill1
         LDI     A,#0
         RTN
 fill1:  LDI     A,#0
         STA     (bvalid)
-        SJP     SDRD
+        LDA     (disk)
+        STA     #(FDRV)
+        LDI     UL,#0
+        SJP     dskrom
         CPI     A,#0
         BZR     fill2
-        LDA     #(SDARG+2)
+        LDA     #(FBLK)
         STA     (bblock)
-        LDA     #(SDARG+3)
+        LDA     #(FBLK+1)
         STA     (bblock+1)
         LDI     A,#1
         STA     (bvalid)
@@ -167,5 +154,3 @@ ba1:    LDA     UL
         ADC     XH
         STA     XH
         RTN
-
-        .include "sdport.inc"

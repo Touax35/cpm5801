@@ -1,37 +1,34 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
-"""mknano.py OUT A.img [B.img [C.img [D.img]]]: make the microSD card image of the nano board.
+"""mknano.py DIR A.img [B.img [C.img [D.img]]]: make the disk image files of the nano board.
 
-The four disks are fixed areas of the card (machine/doc/io.md), in blocks of 512 bytes. A disk
-with no image, or with the file name -, is filled with E5H (an empty directory), with 1AH as its last byte.
-Write OUT to the card with dd.
+DIR gets a.img, b.img, c.img and d.img, with the exact sizes that the boot ROM needs. Copy them to the
+root folder of a microSD card with a FAT32 volume. A disk with no image, or with the file name -, is
+empty (see tools/blankimg.py).
 """
 import os
 import sys
 
-BLOCK = 512
-# name, first block, size in bytes
-DISKS = [("A", 0, 256256), ("B", 1024, 256256), ("C", 4096, 8388608), ("D", 2048, 256256)]
+FLOPPY, HARD = 256256, 8388608
+SIZES = {"a": FLOPPY, "b": FLOPPY, "c": HARD, "d": FLOPPY}
 
 
 def main():
     if len(sys.argv) < 3 or len(sys.argv) > 6:
         sys.exit(__doc__)
     files = sys.argv[2:] + ["-"] * (6 - len(sys.argv))
-    card = bytearray(max(first * BLOCK + size for _, first, size in DISKS))
-    for (name, first, size), path in zip(DISKS, files):
+    os.makedirs(sys.argv[1], exist_ok=True)
+    for (name, size), path in zip(SIZES.items(), files):
         data = bytearray(b"\xe5" * size)
         data[-1] = 0x1A                         # for cpmtools, see tools/blankimg.py
-        if path != "-" and os.path.exists(path):
+        if path != "-":
             with open(path, "rb") as f:
-                img = f.read()
-            if len(img) > size:
-                sys.exit(f"{path}: {len(img)} bytes, disk {name}: holds {size}")
-            data[:len(img)] = img
-        card[first * BLOCK:first * BLOCK + size] = data
-    with open(sys.argv[1], "wb") as f:
-        f.write(card)
+                data = f.read()
+            if len(data) != size:
+                sys.exit(f"{path}: {len(data)} bytes, disk {name.upper()}: needs {size}")
+        with open(os.path.join(sys.argv[1], name + ".img"), "wb") as f:
+            f.write(data)
 
 
 main()

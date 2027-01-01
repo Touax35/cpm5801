@@ -76,6 +76,8 @@ The KiCad project is in `machine/kicad/`. The text of the schematic is in French
 
 The card has no file system for CP/M. Each disk is a fixed area of the card. The first block of A: is 0, of B: is 1024, of D: is 2048 and of C: is 4096. A block has 512 bytes. A disk image of the emulator goes to its area without a change.
 
+The CP/M computer on the Tang Nano 20K (repository `nano1500`) is different: its disks are the files `a.img` to `d.img` on a FAT32 card.
+
 ## Open points
 
 Some pins of the LH5801 are not certain, because the sources disagree. The file `machine/doc/cpu-interface.md` has the table. Examine these points on the real chip before you order a board.

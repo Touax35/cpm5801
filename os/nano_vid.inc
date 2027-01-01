@@ -26,6 +26,9 @@
 ; The video RAM is a ring of 2048 cells. The CRT controller starts at
 ; VSTART, so a scroll adds 80 to it and clears one line. Addresses run
 ; over 16 bits: the card uses 11 of them, the CRT controller 14.
+;
+; With VIDBOOT, for the boot ROM, VIDOUT knows only the characters, CR and
+; LF, and does not scroll.
 
 VUSER   =       0x5000          ; user characters, 4 KB
 VCOLOR  =       0x6000          ; color RAM, then graphics at 6800H
@@ -100,10 +103,13 @@ VIDOUT: LDA     #(VIDON)
         RTN
 vout1:  PSH     X
         PSH     U
+        .ifndef VIDBOOT
         LDA     #(VSTATE)
         BZS     vout2
         JMP     vesc
-vout2:  LDA     UL
+vout2:
+        .endif
+        LDA     UL
         ANI     A,#0x7F
         CPI     A,#0x7F
         BZS     voutx
@@ -111,6 +117,7 @@ vout2:  LDA     UL
         BCR     vctl
         ; a character: its color, then its code
         SJP     vcell
+        .ifndef VIDBOOT
         LDA     UL
         ANI     A,#0x80
         BZS     vch1
@@ -119,7 +126,9 @@ vout2:  LDA     UL
         LDI     A,#0x07
 vch0:   AEX
         BCH     vch2
-vch1:   LDA     #(VATTR)
+vch1:
+        .endif
+        LDA     #(VATTR)
 vch2:   STA     #(X)
         LDA     XH
         ORI     A,#0x10                 ; from the color RAM to the video RAM
@@ -147,6 +156,11 @@ vctl:   CPI     A,#0x0D
 vsetc:  STA     #(VCOL)
         BCH     vout8
 vct1:   CPI     A,#0x0A
+        .ifdef  VIDBOOT
+        BZR     voutx
+        SJP     vdown
+        BCH     vout8
+        .else
         BZR     vct2
         SJP     vdown
         BCH     vout8
@@ -301,6 +315,7 @@ ves6:   STA     XL
         ADC     XL                      ; the bits do not overlap
         STA     #(VATTR)
 vesx:   JMP     voutx
+        .endif
 
 ; X = the color RAM address of the cursor.
 vcell:  LDA     #(VLINE)
@@ -355,11 +370,14 @@ vdown:  LDA     #(VLINE)
         LDA     XL
         STA     #(VLINE+1)
         LDA     #(VROW)
+        .ifndef VIDBOOT
         CPI     A,#VROWS-1
         BZS     vscr
+        .endif
         INC     A
         STA     #(VROW)
         RTN
+        .ifndef VIDBOOT
 vscr:   LDA     #(VSTART)
         STA     XH
         LDA     #(VSTART+1)
@@ -393,6 +411,7 @@ vclr:   SJP     vring
         INC     X
         LOP     .+2-vclr
         RTN
+        .endif
 
 ; Clear the screen, cursor home. Uses X and UL. The caller calls vcur.
 vclear: LDI     A,#0

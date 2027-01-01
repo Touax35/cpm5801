@@ -2,16 +2,17 @@
 ; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
 ; microSD routines of the nano board (nano1500/rtl/cpm): the disk hardware of
-; microsd1500, an LH5810 at 9000H and an SPI byte port, in ME1. Used by
-; the boot ROM (machine/sw/boot_nano.asm) and by the board BIOS. The card
-; is SDHC: block addresses. From microsd1500/rom/sdcard.asm and
-; sdwrite.asm. The card must be started first (boot ROM).
+; microsd1500, an LH5810 at 9000H and an SPI byte port, in ME1. In the boot
+; ROM (machine/sw/boot_nano.asm), which the BIOS calls for its disks. The
+; card is SDHC: block addresses. From microsd1500/rom/sdcard.asm and
+; sdwrite.asm.
 ;
 ;   XFER    exchange one byte: A sent, A received. RECV sends FFH.
 ;   SDCMD   command UH (with 40H) and the argument SDARG; R1 in A.
-;   SDRD    read block SDARG into BUF. A = 0 if done. Checks the CRC.
-;   SDWR    (with SDWRITE) write BUF to block SDARG. A = 0 if done.
-; They use A, X, U and the flags.
+;   SDRD    read block SDARG into the page XH and the next one (ME1).
+;           A = 0 if done. Checks the CRC.
+;   SDWR    write BUF to block SDARG. A = 0 if done.
+; They use A, X, U and the flags. SDRD uses Y too.
 
 ; LH5810 of the disk interface. PA: byte received. PB: byte to send.
 ; PC0 selects the card, PC1 is high speed, each change of PC2 moves one
@@ -22,9 +23,6 @@ IODDA   =       0x900C
 IODDB   =       0x900D
 IOPA    =       0x900E
 IOPB    =       0x900F
-
-BUF     =       0x9800          ; 512 bytes of the interface RAM (ME1)
-SDARG   =       0x9C00          ; 4 bytes, high byte first
 
 ; Exchange one byte. Keeps X, Y and U.
 RECV:   LDI     A,#0xFF
@@ -75,25 +73,27 @@ SDRD:   LDI     UH,#0x40+17
         CPI     A,#0
         BZR     sdfail
         ORI     #(IOPC),#0x08           ; clear the CRC until the data starts
-        LDI     XH,#0                   ; X: tries for the data token
-        LDI     XL,#0
+        LDI     YH,#0                   ; Y: tries for the data token
+        LDI     YL,#0
 sdrd1:  SJP     RECV
         CPI     A,#0xFE
         BZS     sdrd2
         CPI     A,#0xFF
         BZR     sdfail                  ; an error token
-        DEC     XL
+        DEC     YL
         BZR     sdrd1
-        DEC     XH
+        DEC     YH
         BZR     sdrd1
         BCH     sdfail
 sdrd2:  ANI     #(IOPC),#0xF7
-        LDI     XH,#>BUF
-        LDI     XL,#<BUF
+        LDI     XL,#0
+        LDI     UH,#2                   ; 2 pages
 sdrd3:  SJP     RECV
         STA     #(X)
         INC     X
-        CPI     XH,#>(BUF+512)
+        CPI     XL,#0
+        BZR     sdrd3
+        DEC     UH
         BZR     sdrd3
         SJP     RECV                    ; the CRC
         SJP     RECV
@@ -106,7 +106,6 @@ sdfail: SJP     DESEL
         LDI     A,#1
         RTN
 
-        .ifdef  SDWRITE
 SDWR:   LDI     UH,#0x40+24
         SJP     SDCMD
         CPI     A,#0
@@ -147,5 +146,4 @@ sdwr3:  LDI     UH,#0x40+13             ; status: two zero bytes
         SJP     RECV
         CPI     A,#0
         BZR     sdfail
-        JMP     sdok
-        .endif
+        BCH     sdok

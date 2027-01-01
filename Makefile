@@ -56,6 +56,8 @@ help:
 	@echo "make apps       build the programs of apps/ and the floppy $(B)/apps.img (needs ../sdcc-pc1500)"
 	@echo "make test       run the machine tests (test/*.asm)"
 	@echo "make test-apps  play the programs of apps/ and check the screen (needs cpmtools)"
+	@echo "make nano       the boot ROM of the nano board and the disk images for its FAT32 card ($(B)/nano/card)"
+	@echo "make test-nano  boot these images from FAT32 cards in the emulator (needs cpmtools)"
 	@echo "make run        boot CP/M from $(B)/a.img (made if missing), B: is $(B)/b.img, C: the 8 MB hard disk $(B)/c.img,"
 	@echo "                D: is $(B)/apps.img if 'make apps' made it. MHZ=3.375 gives the speed of the nano board"
 	@echo "make sysgen     put the new CCP, BDOS and BIOS on $(B)/a.img, keeping its files"
@@ -192,10 +194,11 @@ OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 os: $(OS_HEX)
 
 # The nano board (nano1500/rtl/cpm): its boot ROM, its BIOS, a system disk and
-# the image of the microSD card. Write build/nano/card.img to a card with dd.
+# the disk images for the microSD card. Copy the files of build/nano/card to
+# the root folder of a FAT32 card.
 # D: has the programs of apps/ if "make apps" made them before.
 APPS_IMG := $(wildcard $(B)/apps.img)
-.PHONY: nano
+.PHONY: nano test-nano
 $(B)/os/bios_nano.hex: os/bios_nano.asm os/bios.asm $(INCS) $(AS) $(LINK)
 	@mkdir -p $(B)/os
 	@cp os/bios_nano.asm os/bios.asm os/*.inc $(B)/os/
@@ -207,9 +210,9 @@ $(B)/os/boot_nano.hex: machine/sw/boot_nano.asm $(INCS) $(AS) $(LINK)
 	@cd $(B)/os && $(abspath $(AS)) -gloaxf boot_nano.asm \
 		&& $(abspath $(LINK)) -n -i -u boot_nano boot_nano.rel
 
-nano: $(B)/nano/card.img $(B)/os/boot_nano.hex
+nano: $(B)/nano/card/a.img $(B)/os/boot_nano.hex
 
-$(B)/nano/card.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.hex \
+$(B)/nano/card/a.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.hex \
 		$(UTILS_COM) machine/tools/mknano.py $(APPS_IMG)
 	@mkdir -p $(B)/nano
 	@rm -f $(B)/nano/a.img
@@ -221,7 +224,11 @@ $(B)/nano/card.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.he
 	    (cd $(B)/nano && cpmcp -f cpm5801 a.img ../utils/$$u.com 0:$$u.com) || exit 1; \
 	  done; \
 	else echo "cpmtools not found: no utilities on a.img"; fi
-	python3 machine/tools/mknano.py $@ $(B)/nano/a.img $(if $(APPS_IMG),- - $(APPS_IMG))
+	python3 machine/tools/mknano.py $(B)/nano/card $(B)/nano/a.img $(if $(APPS_IMG),- - $(APPS_IMG))
+
+# The disks of the nano board on FAT32 cards, in the emulator
+test-nano: nano
+	python3 test/nano.py
 
 # The tests: see test/README.md and tools/runtest.sh.
 # A test is a test/NAME.asm with an expected test/NAME.out; the other

@@ -105,6 +105,8 @@ make test
 | `--trace` | The emulator prints each instruction with the registers on the error output. The output is large. Use it with `--max-steps`. |
 | `--max-steps N` | Stops a program that does not end |
 | `--adm3a` | Shows the screen codes of an ADM-3A on your terminal. `make run` uses it |
+| `--card IMAGE` | The machine of the nano board, with the image of a FAT32 microSD card. Needs `--rom build/os/boot_nano.hex` |
+| `--count` | Prints the instructions and the cycles at the end |
 | `--mhz N` | Runs at the speed of an LH5801 with a clock of N MHz. The times come from the cycles of the model. The nano board has 3.375 MHz |
 | DDT | Debugs a program on CP/M-5801 itself |
 | `build/os/*.rst`, `build/utils/*.rst` | The addresses of all labels and instructions |

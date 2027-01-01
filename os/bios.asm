@@ -23,6 +23,9 @@
         .title  CP/M-5801 BIOS
         .include "io.inc"
         .include "cpm.inc"
+        .ifdef  NANO
+        .include "nano_ram.inc"
+        .endif
 
 NDISKS  =       4
 
@@ -196,8 +199,15 @@ gocpm:  LDI     A,#0xBA         ; 0000H: JMP wbootj
         ; user number.
         LDA     (CDISK)
         ANI     A,#0x0F
+        .ifdef  NANO
+        STA     UL              ; no image file: the same
+        SJP     seldsk
+        LDA     XH
+        BZR     gocpm1
+        .else
         CPI     A,#NDISKS
         BCR     gocpm1
+        .endif
         LDI     A,#0
         STA     (CDISK)
 gocpm1: LDA     (CDISK)
@@ -232,6 +242,7 @@ vecerr: LDI     S,#stktop-1
 ; Character devices.
 
         .ifdef  NANO
+        .include "nano_rom.inc"
         .include "nano_kbd.inc"
         .else
 ; CONST: A = FFH if a key is ready, else 00H.
@@ -293,12 +304,20 @@ prmsg1: RTN
 ; Disks.
 
 ; SELDSK: select drive UL. X = its DPH, or 0000H if there is no such
-; drive.
+; drive. On the nano board a drive needs its image file on the card.
 seldsk: LDI     XH,#0
         LDI     XL,#0
         LDA     UL
         CPI     A,#NDISKS
         BCS     seld1           ; UL >= NDISKS (C set: no borrow)
+        .ifdef  NANO
+        LDI     YH,#>FOK
+        ADI     A,#<FOK         ; (C is clear)
+        STA     YL
+        LDA     #(Y)
+        BZR     seld1
+        LDA     UL
+        .endif
         STA     (disk)
         SHL                     ; A * 16: the size of a DPH
         SHL
@@ -480,7 +499,7 @@ ksml:   .ds     1
 kprev:  .ds     1
 kpend:  .ds     1               ; the key that CONST has read
 bvalid: .ds     1               ; the block in BUF
-bblock: .ds     2
+bblock: .ds     2               ; its number, in the image file
 soff:   .ds     1
 wbcnt:  .ds     1
         .endif

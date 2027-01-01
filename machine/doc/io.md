@@ -77,6 +77,8 @@ The software does the clock by writing OPC for each bit. The card starts at ≤ 
 
 ### Layout on the card
 
+This is the layout of the boot ROM of this board (`sw/boot.asm`). The nano board has its disks in files on a FAT32 card (`nano1500/doc/cpm.md`).
+
 The card has no file system for CP/M. The four disks are fixed areas, with the block addresses (LBA) of 512 bytes:
 
 | Disk | First block | Blocks | Format |

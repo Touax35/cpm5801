@@ -42,6 +42,20 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 | `tbexamples` | The BASIC programs of `docs/examples/`, copied with LF line ends: each one loaded by `TBASIC NAME` and run |
 | `tbasic` | TBASIC: `TBASIC B:PRIMES` loads a lowercase program from cpmtools (`tbasic.pre`) and runs it (`@` array, `FOR` in `IF`); expressions, `PRINT` formats and strings, `FOR` with `STEP`, nested `GOSUB`, relations, `RND`, `ABS`, `SIZE`; `HOW?`, `WHAT?` and `SORRY` (direct and in a line), `INPUT` with an error and a retry, a `FOR` that stops an older loop, overflow in `NEXT`, Ctrl-C in a running program, DEL, BS, `}` and Ctrl-U, abbreviations, lowercase; `SAVE`, `NEW`, `LOAD`, a missing file, `BYE`. `tbasic.post` checks the saved file with cpmtools |
 
+## The disks of the nano board
+
+`make test-nano` runs `test/nano.py`. It needs cpmtools. Each test makes the image of a FAT32 card (`machine/tools/fatcard.py`), boots the machine of the nano board from it (`--card`) and types commands. Then it checks the files on B:, C: and D:, and that only sectors of the image files changed. `python3 test/nano.py NAME` runs one test.
+
+| Test | Checks |
+|---|---|
+| `plain` | PIP and ERA on B:, C: and D:, with the image files in one piece |
+| `pieces` | The same, with files in pieces of 3 clusters |
+| `large`, `spc128` | The same, with clusters of 32 KB and 64 KB on a large card |
+| `single` | Every cluster on its own, clusters of 512 bytes, no partition table |
+| `far`, `far-whole` | The end of C:, in pieces and in one piece |
+| `missing` | No `b.img`, and a `d.img` with a wrong size: a select error, then A: again |
+| `no-a` | No `a.img`: the message of the boot ROM |
+
 ## The programs of apps/
 
 `make test-apps` runs `test/apps.py`. It needs cpmtools and `../sdcc-pc1500`. Each test boots CP/M on a pseudo-terminal with the program on B:, types keys and looks at the screen. `python3 test/apps.py NAME` runs one test. The files are in `build/test/apps/`.
