@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
-; Screen of the nano board (nano/rtl/cpm) on the IWS Video Interface, in
+; Screen of the nano board (nano1500/rtl/cpm) on the IWS Video Interface, in
 ; ME1. Used by the boot ROM (machine/sw/boot_nano.asm), by the board BIOS
 ; and by test/nanovid.asm.
 ;
@@ -10,7 +10,7 @@
 ;   VIDOUT   print UL. Keeps X, Y and U. Does nothing without the card.
 ;
 ; 80 x 25 characters, with the codes of the terminal of the other build
-; (nano/rtl/video/cpm/terminal.vhd):
+; (nano1500/rtl/video/cpm/terminal.vhd):
 ;
 ;   08H BS  left     0AH LF  down, scroll    0CH ^L  right
 ;   09H TAB          0BH ^K  up              0DH CR  column 0

@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
-; microSD routines of the nano board (nano/rtl/cpm): the disk hardware of
+; microSD routines of the nano board (nano1500/rtl/cpm): the disk hardware of
 ; microsd1500, an LH5810 at 9000H and an SPI byte port, in ME1. Used by
 ; the boot ROM (machine/sw/boot_nano.asm) and by the board BIOS. The card
 ; is SDHC: block addresses. From microsd1500/rom/sdcard.asm and

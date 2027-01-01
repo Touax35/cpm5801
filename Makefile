@@ -125,7 +125,7 @@ OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 
 os: $(OS_HEX)
 
-# The nano board (nano/rtl/cpm): its boot ROM, its BIOS, a system disk and
+# The nano board (nano1500/rtl/cpm): its boot ROM, its BIOS, a system disk and
 # the image of the microSD card. Write build/nano/card.img to a card with dd.
 .PHONY: nano
 $(B)/os/bios_nano.hex: os/bios_nano.asm os/bios.asm $(INCS) $(AS) $(LINK)

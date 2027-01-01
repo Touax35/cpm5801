@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 Lionel Tchernatinsky (lionel@tchernatins.ky)
 ;
-; CP/M-5801 boot ROM of the nano board (nano/rtl/cpm), at F800H-FFFFH
+; CP/M-5801 boot ROM of the nano board (nano1500/rtl/cpm), at F800H-FFFFH
 ; while PV = 0, as it is after reset.
 ;
 ; Starts the microSD card, reads the system tracks of A: (blocks 0 to 19

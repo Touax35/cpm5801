@@ -186,7 +186,7 @@ kbrow:  LDA     UL
         CPI     A,#0
         RTN
 
-; The keys by code (column * 8 + row, as nano/host/keymap.json), then ON.
+; The keys by code (column * 8 + row, as nano1500/host/keymap.json), then ON.
 ; 00H: no character. The shifted table has, on the F keys, ! " # $ % &.
 kmap:
         .db     0x32,0x35,0x38,0x48,KSHIFT,0x59,0x4E,0x0B ; column 0
