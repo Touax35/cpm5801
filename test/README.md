@@ -21,6 +21,7 @@ Otherwise the program is loaded at 0100H and starts there. Drives A: and B: are 
 |---|---|
 | `hello` | Console output and input |
 | `disk` | The disk controller: a sector written, read back and compared |
+| `nanovid` | The screen driver of the nano board (`os/nano_vid.inc`) on plain RAM: control codes, scroll, colors, reverse, erase, the last cell |
 | `bios` | The BIOS entries through the jump table: CONOUT, CONST, SELDSK, SECTRAN, SETTRK, SETSEC, SETDMA, WRITE, READ (B:), an error on a bad sector, LIST |
 | `sysboot` | Boot ROM, SYSGEN, cold boot, page zero, warm boot through 0000H |
 | `bdoscon` | BDOS console functions 1, 2, 5, 7, 8, 9, 10, 11, 12, 14, 25 through 0005H |

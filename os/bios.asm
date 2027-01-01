@@ -59,8 +59,17 @@ wbootj: JMP     wboot           ; 03 warm boot
 ; Cold boot. The boot ROM has loaded the three system tracks to CCP and
 ; jumps here, with the ROM still mapped at F800H-FFFFH.
 
-boot:   STA     #(ROM_OFF)      ; from now on F800H-FFFFH is RAM
+boot:
+        .ifdef  NANO
+        SPV                     ; PV = 1: F800H-FFFFH is RAM
         LDI     S,#stktop-1
+        SJP     kbinit
+        LDI     A,#0
+        STA     (bvalid)
+        .else
+        STA     #(ROM_OFF)      ; from now on F800H-FFFFH is RAM
+        LDI     S,#stktop-1
+        .endif
         SJP     setvec
         LDI     A,#0
         STA     (IOBYTE)
@@ -73,6 +82,55 @@ boot:   STA     #(ROM_OFF)      ; from now on F800H-FFFFH is RAM
 ;-------------------------------------------------------------------------
 ; Warm boot: reload the CCP and the BDOS from tracks 0 and 1 of A:.
 
+        .ifdef  NANO
+wboot:  LDI     S,#stktop-1
+        LDI     A,#0            ; A:, track 0, sector 1, DMA = CCP
+        STA     (bvalid)
+        STA     (disk)
+        STA     (track)
+        STA     (track+1)
+        STA     (sector)
+        LDI     A,#1
+        STA     (sector+1)
+        LDI     A,#>CCP
+        STA     (dma)
+        LDI     A,#<CCP
+        STA     (dma+1)
+        LDI     A,#WBSECT
+        STA     (wbcnt)
+wbsec:  SJP     read
+        CPI     A,#0
+        BZR     wberr
+        LDA     (dma+1)
+        REC
+        ADI     A,#128
+        STA     (dma+1)
+        LDA     (dma)
+        ADI     A,#0            ; plus the carry
+        STA     (dma)
+        LDA     (wbcnt)
+        DEC     A
+        STA     (wbcnt)
+        BZS     gocpm
+        LDA     (sector+1)
+        INC     A
+        STA     (sector+1)
+        CPI     A,#SPT+1
+        BZR     wbsec
+        LDI     A,#1
+        STA     (sector+1)
+        LDA     (track+1)
+        INC     A
+        STA     (track+1)
+        BCH     wbsec
+
+wberr:  LDI     XH,#>wbmsg
+        LDI     XL,#<wbmsg
+        SJP     prmsg
+        HLT
+        BCH     wboot
+
+        .else
 wboot:  LDI     S,#stktop-1
         LDI     A,#0
         STA     #(DSK_DRIVE)
@@ -111,6 +169,7 @@ wberr:  LDI     XH,#>wbmsg
         SJP     prmsg
         HLT
         BCH     wboot
+        .endif
 
 ;-------------------------------------------------------------------------
 ; Common end of both boots: page zero, default DMA, then the CCP with
@@ -172,6 +231,9 @@ vecerr: LDI     S,#stktop-1
 ;-------------------------------------------------------------------------
 ; Character devices.
 
+        .ifdef  NANO
+        .include "nano_kbd.inc"
+        .else
 ; CONST: A = FFH if a key is ready, else 00H.
 const:  LDA     #(CON_STAT)
         ANI     A,#CON_RX_READY
@@ -185,6 +247,7 @@ const1: RTN
 conin:  LDA     #(CON_DATA)
         ANI     A,#0x7F
         RTN
+        .endif
 
 ; CONOUT: print UL.
 conout: LDA     #(CON_STAT)
@@ -192,7 +255,12 @@ conout: LDA     #(CON_STAT)
         BZS     conout
         LDA     UL
         STA     #(CON_DATA)
+        .ifdef  NANO
+        JMP     VIDOUT                  ; and on the IWS video card
+        .include "nano_vid.inc"
+        .else
         RTN
+        .endif
 
 ; LIST: print UL on the printer.
 list:   LDA     UL
@@ -283,6 +351,9 @@ sectr1: LDX     U
         INC     X
         RTN
 
+        .ifdef  NANO
+        .include "nano_disk.inc"
+        .else
 ; READ, WRITE: one sector with the drive, track, sector and DMA address
 ; set. A = 0 if done, 1 on error. WRITE ignores the write type in UL:
 ; the sectors are 128 bytes, there is nothing to deblock.
@@ -310,6 +381,7 @@ rw:     PSH     A
         BZS     rw1
         LDI     A,#1
 rw1:    RTN
+        .endif
 
 ;-------------------------------------------------------------------------
 ; Disk tables.
@@ -401,5 +473,16 @@ alv0:   .ds     ALS
 alv1:   .ds     ALS
 alv2:   .ds     HALS            ; C:
 alv3:   .ds     ALS
+        .ifdef  NANO
+kshift: .ds     1               ; keyboard: the prefix keys, the last key
+kdef:   .ds     1
+ksml:   .ds     1
+kprev:  .ds     1
+kpend:  .ds     1               ; the key that CONST has read
+bvalid: .ds     1               ; the block in BUF
+bblock: .ds     2
+soff:   .ds     1
+wbcnt:  .ds     1
+        .endif
 stack:  .ds     64
 stktop:                         ; must stay below VECTORS (FF00H)

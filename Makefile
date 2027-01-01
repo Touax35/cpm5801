@@ -125,6 +125,36 @@ OS_HEX := $(B)/os/boot.hex $(B)/os/bios.hex $(B)/os/bdos.hex $(B)/os/ccp.hex
 
 os: $(OS_HEX)
 
+# The nano board (nano/rtl/cpm): its boot ROM, its BIOS, a system disk and
+# the image of the microSD card. Write build/nano/card.img to a card with dd.
+.PHONY: nano
+$(B)/os/bios_nano.hex: os/bios_nano.asm os/bios.asm $(INCS) $(AS) $(LINK)
+	@mkdir -p $(B)/os
+	@cp os/bios_nano.asm os/bios.asm os/*.inc $(B)/os/
+	@cd $(B)/os && $(abspath $(AS)) -gloaxf bios_nano.asm \
+		&& $(abspath $(LINK)) -n -i -u bios_nano bios_nano.rel
+$(B)/os/boot_nano.hex: machine/sw/boot_nano.asm $(INCS) $(AS) $(LINK)
+	@mkdir -p $(B)/os
+	@cp machine/sw/boot_nano.asm os/*.inc $(B)/os/
+	@cd $(B)/os && $(abspath $(AS)) -gloaxf boot_nano.asm \
+		&& $(abspath $(LINK)) -n -i -u boot_nano boot_nano.rel
+
+nano: $(B)/nano/card.img $(B)/os/boot_nano.hex
+
+$(B)/nano/card.img: $(EMU) $(B)/os/ccp.hex $(B)/os/bdos.hex $(B)/os/bios_nano.hex \
+		$(UTILS_COM) machine/tools/mknano.py
+	@mkdir -p $(B)/nano
+	@rm -f $(B)/nano/a.img
+	$(EMU) --drive A=$(B)/nano/a.img --hex $(B)/os/ccp.hex --hex $(B)/os/bdos.hex \
+		--hex $(B)/os/bios_nano.hex --sysgen A
+	@if command -v cpmcp >/dev/null; then \
+	  cp os/diskdefs $(B)/nano/diskdefs; \
+	  for u in $(UTILS); do \
+	    (cd $(B)/nano && cpmcp -f cpm5801 a.img ../utils/$$u.com 0:$$u.com) || exit 1; \
+	  done; \
+	else echo "cpmtools not found: no utilities on a.img"; fi
+	python3 machine/tools/mknano.py $@ $(B)/nano/a.img
+
 # The tests: see test/README.md and tools/runtest.sh.
 # A test is a test/NAME.asm with an expected test/NAME.out; the other
 # .asm files are helpers, such as the CCP stub.
